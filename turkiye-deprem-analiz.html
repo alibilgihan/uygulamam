@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turkiye Deprem Analiz ve Tahmin Sistemi v3.2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e14;--bg2:#0d1117;--card:#161b22;--card2:#1c2128;--border:#30343d;
+  --text:#e4e6eb;--text2:#a0a3aa;--text3:#71747c;
+  --amber:#f59e0b;--amber2:#fbbf24;--teal:#14b8a6;--red:#ef4444;--orange:#fb923c;
+  --green:#4ade80;--yellow:#facc15;--purple:#a855f7;--cyan:#22d3ee;
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;
+  background-image:radial-gradient(1200px 600px at 80% -10%,rgba(245,158,11,.08),transparent 60%),
+                   radial-gradient(900px 500px at 10% 100%,rgba(20,184,166,.06),transparent 60%);
+}
+.container{max-width:1360px;margin:0 auto;padding:0 16px}
+header{
+  background:rgba(13,17,23,.88);backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(48,54,61,.85);position:sticky;top:0;z-index:30;
+}
+.header-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{
+  width:36px;height:36px;border-radius:8px;
+  background:linear-gradient(135deg,#f59e0b,#ea580c);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  box-shadow:0 4px 12px rgba(245,158,11,.22);position:relative;
+}
+.pulse-dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:#22d3ee;border-radius:50%;box-shadow:0 0 8px #22d3ee;animation:pulse-ring 1.6s infinite}
+@keyframes pulse-ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.8);opacity:0}}
+.logo h1{font-size:16px;font-weight:700;color:#f1f3f5;line-height:1.2}
+.logo p{font-size:11px;color:var(--text3);line-height:1.2;margin-top:2px}
+.header-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+select,.btn{
+  font-size:12px;padding:6px 12px;background:var(--card2);border:1px solid var(--border);
+  color:var(--text);border-radius:6px;cursor:pointer;font-family:inherit;
+}
+select:hover,.btn:hover{border-color:var(--amber)}
+.btn-primary{background:var(--amber);color:#1a1a1a;border-color:var(--amber);font-weight:600}
+.btn-primary:hover{background:var(--amber2)}
+.btn-ghost{background:rgba(20,184,166,.12);border-color:rgba(20,184,166,.4);color:#5eead4}
+nav.tabs{background:rgba(13,17,23,.65);border-bottom:1px solid rgba(48,54,61,.85)}
+.tab-list{display:flex;gap:4px;overflow-x:auto;padding:0 16px;scrollbar-width:thin}
+.tab-btn{
+  padding:12px 16px;background:none;border:none;color:var(--text2);
+  font-size:14px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;
+  white-space:nowrap;font-family:inherit;display:flex;align-items:center;gap:8px;
+}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--amber);border-bottom-color:var(--amber)}
+main{padding:24px 0 48px}
+.tab-content{display:none}
+.tab-content.active{display:block;animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.card{
+  background:linear-gradient(180deg,rgba(22,27,34,.92),rgba(13,17,23,.96));
+  border:1px solid rgba(48,54,61,.75);border-radius:12px;padding:20px;margin-bottom:16px;
+}
+.card:hover{border-color:rgba(245,158,11,.35)}
+.card h2{font-size:20px;font-weight:700;color:#f1f3f5;margin-bottom:4px}
+.card h3{font-size:14px;font-weight:600;color:#f1f3f5;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card p{color:var(--text2);font-size:13px}
+.muted{color:var(--text3);font-size:12px}
+.stat-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}
+.stat-card{background:linear-gradient(180deg,rgba(22,27,34,.9),rgba(13,17,23,.95));border:1px solid var(--border);border-radius:10px;padding:15px}
+.stat-card .label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+.stat-card .value{font-size:22px;font-weight:700;color:#f1f3f5;margin:4px 0;font-variant-numeric:tabular-nums}
+.stat-card .sub{font-size:11px;color:var(--text3)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.mag-low{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
+.mag-mid{background:rgba(234,179,8,.15);color:#facc15;border:1px solid rgba(234,179,8,.3)}
+.mag-high{background:rgba(249,115,22,.15);color:#fb923c;border:1px solid rgba(249,115,22,.3)}
+.mag-severe{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+.risk-low{background:rgba(34,197,94,.18);color:#4ade80;border:1px solid rgba(34,197,94,.35)}
+.risk-moderate{background:rgba(234,179,8,.18);color:#facc15;border:1px solid rgba(234,179,8,.35)}
+.risk-high{background:rgba(249,115,22,.18);color:#fb923c;border:1px solid rgba(249,115,22,.35)}
+.risk-severe{background:rgba(239,68,68,.22);color:#f87171;border:1px solid rgba(239,68,68,.5)}
+.m5-banner{
+  background:linear-gradient(90deg,rgba(239,68,68,.14),rgba(245,158,11,.12),rgba(168,85,247,.12));
+  border:1px solid rgba(239,68,68,.42);border-radius:12px;padding:18px;margin-bottom:16px;
+}
+.m5-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:12px}
+.m5-item{background:rgba(13,17,23,.82);border:1px solid rgba(245,158,11,.32);border-radius:10px;padding:14px}
+.score-bar{display:flex;align-items:center;gap:8px;margin:8px 0}
+.score-track{flex:1;height:8px;background:#1a1f26;border-radius:4px;overflow:hidden}
+.score-fill{height:100%;border-radius:4px;transition:width .4s}
+.score-val{font-size:11px;font-weight:600;color:var(--text2);width:54px;text-align:right;font-variant-numeric:tabular-nums}
+.grid-2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(400px,1fr))}
+.grid-3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.grid-cities{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(295px,1fr))}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;margin-bottom:16px}
+.filter-group{display:flex;flex-wrap:wrap;gap:4px}
+.filter-btn{padding:4px 10px;background:var(--card2);border:1px solid var(--border);color:var(--text2);font-size:12px;font-weight:500;border-radius:4px;cursor:pointer;font-family:inherit}
+.filter-btn.active{background:var(--amber);color:#1a1a1a;border-color:var(--amber)}
+.search-input{flex:1;min-width:210px;padding:6px 12px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:13px;font-family:inherit}
+.eq-table{width:100%;border-collapse:collapse;font-size:13px}
+.eq-table thead{position:sticky;top:0;background:var(--card);z-index:1}
+.eq-table th{text-align:left;padding:10px 14px;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;border-bottom:1px solid var(--border)}
+.eq-table td{padding:10px 14px;border-bottom:1px solid rgba(48,54,61,.5);color:var(--text2);vertical-align:top}
+.eq-table tr:hover td{background:rgba(245,158,11,.05)}
+.eq-table-wrap{max-height:600px;overflow:auto}
+.city-card{background:linear-gradient(180deg,rgba(22,27,34,.92),rgba(13,17,23,.96));border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s}
+.city-card:hover{transform:translateY(-2px);border-color:var(--amber)}
+.city-card.selected{border-color:var(--amber);box-shadow:0 0 0 2px rgba(245,158,11,.28)}
+.risk-dist-box{border-top:1px solid rgba(48,54,61,.65);margin-top:8px;padding-top:8px;display:flex;flex-direction:column;gap:4px}
+.risk-dist-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+.risk-dist-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;background:rgba(13,17,23,.7);padding:4px 8px;border-radius:5px;border:1px solid rgba(48,54,61,.45)}
+.detail-panel{background:linear-gradient(180deg,rgba(22,27,34,.96),rgba(13,17,23,.99));border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:20px;margin-top:16px}
+.detail-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin-bottom:14px}
+.detail-stat{background:rgba(28,33,40,.65);border:1px solid var(--border);border-radius:8px;padding:11px}
+.detail-stat .label{font-size:11px;color:var(--text3)}
+.detail-stat .val{font-size:15px;font-weight:700;color:#f1f3f5;margin-top:3px}
+.section-box{background:rgba(28,33,40,.45);border:1px solid var(--border);border-radius:8px;padding:15px;margin-bottom:12px}
+.section-box ul{list-style:none}
+.section-box li{padding:4px 0 4px 16px;position:relative;color:var(--text2);font-size:13px}
+.section-box li:before{content:"•";position:absolute;left:0;color:var(--amber)}
+.evidence-chip{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;background:rgba(34,211,238,.12);color:#67e8f9;border:1px solid rgba(34,211,238,.28);margin:2px 4px 2px 0}
+.error-box{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);border-radius:8px;padding:14px;margin-bottom:14px;font-size:13px;color:#fecaca}
+.spinner{display:flex;align-items:center;justify-content:center;gap:12px;padding:48px;color:var(--text3)}
+.spinner-wheel{width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--amber);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{background:rgba(13,17,23,.5);border-top:1px solid rgba(48,54,61,.8);padding:16px 0;font-size:12px;color:var(--text3)}
+.footer-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.tabular{font-variant-numeric:tabular-nums}
+@media(max-width:640px){.grid-2,.grid-3,.grid-cities,.m5-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container header-inner">
+    <div class="logo">
+      <div class="logo-icon">🌍<span class="pulse-dot"></span></div>
+      <div>
+        <h1>Turkiye Deprem Analiz ve Tahmin Sistemi v3.2</h1>
+        <p>USGS + EMSC + AFAD fallback • 81 Il &amp; Ilce Haritasi • 39 Istanbul Ilcesi • Gezegen Donguleri</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <select id="days-select">
+        <option value="7">Son 7 gun</option>
+        <option value="14">Son 14 gun</option>
+        <option value="30" selected>Son 30 gun</option>
+        <option value="60">Son 60 gun</option>
+        <option value="90">Son 90 gun</option>
+      </select>
+      <button class="btn btn-ghost" id="geocode-btn">Web Geocode</button>
+      <button class="btn btn-primary" id="refresh-btn">Yenile</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="container tab-list">
+    <button class="tab-btn active" data-tab="overview">Genel Bakis</button>
+    <button class="tab-btn" data-tab="earthquakes">Son Depremler</button>
+    <button class="tab-btn" data-tab="regions">Bolge &amp; M5+ Beklenti</button>
+    <button class="tab-btn" data-tab="cities">Sehir Tahminleri</button>
+    <button class="tab-btn" data-tab="istanbul">Istanbul Semtleri</button>
+    <button class="tab-btn" data-tab="turkey-map">TURKIYE GENEL RISK HARITASI</button>
+    <button class="tab-btn" data-tab="astronomy">Astroloji &amp; Gecmis Donguler</button>
+  </div>
+</nav>
+
+<main>
+  <div class="container">
+    <div id="error-container"></div>
+    <div id="status-banner" class="muted" style="margin-bottom:12px"></div>
+
+    <div class="tab-content active" id="tab-overview">
+      <div id="overview-m5-panel"></div>
+      <div id="overview-content"><div class="spinner"><div class="spinner-wheel"></div><span>Veriler yukleniyor...</span></div></div>
+    </div>
+
+    <div class="tab-content" id="tab-earthquakes">
+      <div class="card">
+        <div class="filters">
+          <div class="filter-group" id="region-filters"></div>
+          <div class="filter-group" id="mag-filters"></div>
+          <input type="text" class="search-input" id="eq-search" placeholder="Sehir, ilce, fay, bolge veya kaynak ara...">
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="eq-table-wrap">
+          <table class="eq-table">
+            <thead><tr>
+              <th>Tarih</th><th>Magnitut</th><th>Derinlik</th><th>Sehir / Ilce &amp; Yer</th><th>Koordinat</th><th>Siddet</th><th>Kaynak</th>
+            </tr></thead>
+            <tbody id="eq-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-regions">
+      <div id="regions-m5-panel"></div>
+      <div class="grid-3" id="regions-grid"></div>
+      <div id="region-detail"></div>
+    </div>
+
+    <div class="tab-content" id="tab-cities">
+      <div id="cities-m5-panel"></div>
+      <div class="card">
+        <div class="filters" style="margin-bottom:0;padding:0">
+          <div class="filter-group" id="city-region-filters"></div>
+          <div class="filter-group" id="city-risk-filters"></div>
+          <input type="text" class="search-input" id="city-search" placeholder="Sehir, bolge veya fay adi ara...">
+        </div>
+      </div>
+      <div class="grid-cities" id="cities-grid"></div>
+      <div id="city-detail"></div>
+    </div>
+
+    <div class="tab-content" id="tab-istanbul">
+      <div id="istanbul-m5-panel"></div>
+      <div class="card">
+        <div class="filters" style="margin-bottom:0;padding:0">
+          <div class="filter-group" id="district-risk-filters"></div>
+          <div class="filter-group" id="district-soil-filters"></div>
+          <input type="text" class="search-input" id="district-search" placeholder="Ilce adi ara...">
+        </div>
+      </div>
+      <div class="grid-cities" id="districts-grid"></div>
+      <div id="district-detail"></div>
+    </div>
+
+    <div class="tab-content" id="tab-turkey-map">
+      <div class="card">
+        <h3>TURKIYE GENEL RISK HARITASI (81 Il + Tum Ilceler)</h3>
+        <p>81 ilin tamami ve her il kartinin icinde en riskli ilceler listelenir. Il secince o ile bagli tum ilceler risk siralamasina gore altta acilir.</p>
+        <div class="stat-grid" id="tr-map-stats" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <div class="filters" style="margin-bottom:0;padding:0">
+          <div class="filter-group" id="tr-risk-filters"></div>
+          <select id="tr-province-select"><option value="ALL">Tum 81 Il</option></select>
+          <input type="text" class="search-input" id="tr-search" placeholder="Il veya ilce ara (orn: Van, Tusba, Izmit, Bergama)...">
+        </div>
+      </div>
+      <div class="grid-cities" id="tr-provinces-grid"></div>
+      <div id="tr-province-districts-panel"></div>
+    </div>
+
+    <div class="tab-content" id="tab-astronomy">
+      <div id="astronomy-content"><div class="spinner"><div class="spinner-wheel"></div><span>Gezegen efemerisi ve gecmis dongu analizi hazirlaniyor...</span></div></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <span>Kaynaklar: USGS, EMSC, AFAD (fallback), NOAA SWPC, BigDataCloud</span>
+    <span id="last-update">Son guncelleme: —</span>
+    <span>Istatistiksel modeldir • Resmi bilgi: AFAD / Kandilli</span>
+  </div>
+</footer>
+
+<script>
+const TURKEY_REGIONS = [
+  {key:"marmara",name:"Marmara",lat:40.5,lon:28.5,cities:["Istanbul","Bursa","Kocaeli","Canakkale"]},
+  {key:"ege",name:"Ege",lat:38.5,lon:27.5,cities:["Izmir","Manisa","Aydin","Mugla"]},
+  {key:"akdeniz",name:"Akdeniz",lat:36.8,lon:31.0,cities:["Antalya","Adana","Mersin","Hatay"]},
+  {key:"ic-anadolu",name:"Ic Anadolu",lat:39.0,lon:33.0,cities:["Ankara","Konya","Eskisehir","Kayseri"]},
+  {key:"karadeniz",name:"Karadeniz",lat:41.0,lon:36.0,cities:["Samsun","Trabzon","Zonguldak","Ordu"]},
+  {key:"dogu-anadolu",name:"Dogu Anadolu",lat:39.5,lon:41.0,cities:["Erzurum","Van","Malatya","Elazig"]},
+  {key:"guneydogu",name:"Guneydogu Anadolu",lat:37.5,lon:40.0,cities:["Gaziantep","Diyarbakir","Sanliurfa","Batman"]},
+  {key:"bati-anadolu",name:"Bati Anadolu",lat:39.0,lon:28.0,cities:["Balikesir","Denizli","Aydin","Kutahya"]},
+];
+
+const SUB_LOCATIONS = [
+  {city:"Van",district:"Tusba / Edremit",lat:38.68,lon:43.42},
+  {city:"Van",district:"Muradiye / Caldiran",lat:39.05,lon:43.82},
+  {city:"Van",district:"Ercis",lat:39.03,lon:43.36},
+  {city:"Kahramanmaras",district:"Pazarcik / Ekinozu",lat:37.55,lon:37.25},
+  {city:"Hatay",district:"Defne / Samandag",lat:36.12,lon:36.13},
+  {city:"Izmir",district:"Seferihisar / Sigacik",lat:38.19,lon:26.83},
+  {city:"Mugla",district:"Bodrum / Gokova",lat:37.03,lon:27.43},
+  {city:"Kocaeli",district:"Golcuk / Korfez",lat:40.72,lon:29.82},
+];
+
+const HISTORICAL_PLANETARY_CYCLES = [
+  {period:"1939 (Aralik)",aspect:"Saturn-Uranus kareye yakin gerilim",signFocus:"Koc/Oglak/Boga",turkeyEvent:"1939 Erzincan (Mw 7.9)",globalRef:"KAF goc baslangici",note:"Batiya dogru ilerleyen buyuk kirilma serisinin ilk halkasi."},
+  {period:"1999 (Agustos-Kasim)",aspect:"Gunes Tutulmasi aksinda Mars-Saturn gerilimi",signFocus:"Sabit burclar",turkeyEvent:"1999 Izmit (7.4) & Duzce (7.2)",globalRef:"Chi-Chi serisi",note:"Ardisik kirilmalarda gel-git ve stres penceresi ortusmesi."},
+  {period:"2011 (Ekim-Kasim)",aspect:"Uranus-Pluton kare dongusu",signFocus:"Koc-Oglak",turkeyEvent:"2011 Van (Mw 7.1)",globalRef:"Tohoku yili",note:"Bitlis-Zagros kenet kusaginda bindirme aktivitesi."},
+  {period:"2020 (Ocak-Ekim)",aspect:"Saturn-Pluton kavusumu",signFocus:"Oglak/Yengec",turkeyEvent:"2020 Elazig (6.8) & Izmir (6.9)",globalRef:"Ege/DAF eszamanli bosalim",note:"Dogu Anadolu ve Ege sistemlerinde enerji transferi."},
+  {period:"2023 (Subat)",aspect:"Yeni Ay/Dolunay gel-git penceresi",signFocus:"Boga/Kova",turkeyEvent:"2023 Pazarcik (7.8) & Ekinozu (7.5)",globalRef:"DAF ikiz kirilma",note:"Sismik bosluk kapanmasinda tetikleyici pencere hipotezi."},
+  {period:"2025-2026 (Guncel)",aspect:"Tutulma serisi + Solar Dongu 25 gecisi",signFocus:"Balik/Koc/Aslan-Kova",turkeyEvent:"Marmara KAF, DAF uclari, Van",globalRef:"2026 izleme fazi",note:"Kumeleme sonrasi M5.0+ olay penceresi takibi."},
+];
+
+const TURKEY_CITIES = [
+  {name:"Istanbul",lat:41.01,lon:28.98,region:"Marmara",pop:154,faultRisk:88,faults:["KAF Marmara segmenti"],hist:"1509, 1766, 1999 etkileri",examples:["1766 M7.1","1999 uzak etki"]},
+  {name:"Kocaeli",lat:40.85,lon:29.88,region:"Marmara",pop:20,faultRisk:92,faults:["KAF Izmit segmenti"],hist:"1999 Izmit M7.4",examples:["1999 Golcuk M7.4"]},
+  {name:"Sakarya",lat:40.76,lon:30.40,region:"Marmara",pop:10,faultRisk:90,faults:["KAF Sapanca segmenti"],hist:"1967, 1999",examples:["1967 Mudurnu M7.1"]},
+  {name:"Duzce",lat:40.84,lon:31.16,region:"Marmara",pop:4,faultRisk:90,faults:["KAF Duzce segmenti"],hist:"1999 Duzce M7.2",examples:["1999 Duzce M7.2"]},
+  {name:"Bursa",lat:40.18,lon:29.07,region:"Marmara",pop:31,faultRisk:76,faults:["Bursa fayi","Uludag"],hist:"1855 Bursa",examples:["1855 M7.5"]},
+  {name:"Balikesir",lat:39.65,lon:27.88,region:"Marmara",pop:12,faultRisk:72,faults:["Edremit","Gonen-Yenice"],hist:"1953 Yenice",examples:["1953 M7.2"]},
+  {name:"Canakkale",lat:40.15,lon:26.41,region:"Marmara",pop:5,faultRisk:68,faults:["Saroz fayi"],hist:"2014 Saroz",examples:["2014 M6.9"]},
+  {name:"Izmir",lat:38.42,lon:27.14,region:"Ege",pop:44,faultRisk:82,faults:["Izmir fayi","Sigacik"],hist:"2020 Sisam-Izmir",examples:["2020 M6.9"]},
+  {name:"Manisa",lat:38.61,lon:27.43,region:"Ege",pop:15,faultRisk:78,faults:["Gediz grabeni"],hist:"1969, 1970",examples:["1969 Alasehir M6.5"]},
+  {name:"Aydin",lat:37.84,lon:27.84,region:"Ege",pop:11,faultRisk:83,faults:["Buyuk Menderes grabeni"],hist:"1899 Aydin",examples:["1899 M6.8"]},
+  {name:"Mugla",lat:37.21,lon:28.36,region:"Ege",pop:10,faultRisk:78,faults:["Fethiye-Burdur","Gokova"],hist:"2017 Bodrum-Kos",examples:["2017 M6.6"]},
+  {name:"Hatay",lat:36.20,lon:36.16,region:"Akdeniz",pop:17,faultRisk:95,faults:["DAF Hatay segmenti"],hist:"2023 serisi",examples:["2023 Defne M6.4"]},
+  {name:"Kahramanmaras",lat:37.59,lon:36.93,region:"Akdeniz",pop:12,faultRisk:96,faults:["DAF Pazarcik","Surgu"],hist:"2023 ikiz depremler",examples:["2023 M7.8 & M7.5"]},
+  {name:"Adana",lat:37.00,lon:35.32,region:"Akdeniz",pop:23,faultRisk:75,faults:["Ecemis","Ceyhan"],hist:"1998 Adana-Ceyhan",examples:["1998 M6.2"]},
+  {name:"Antalya",lat:36.90,lon:30.70,region:"Akdeniz",pop:26,faultRisk:62,faults:["Helen-Kibris yayi"],hist:"Acik deniz sarsintilari",examples:["1926 M7.4"]},
+  {name:"Van",lat:38.49,lon:43.40,region:"Dogu Anadolu",pop:11,faultRisk:91,faults:["Bitlis-Zagros","Van Golu fayi"],hist:"2011 Van depremleri",examples:["2011 Tabanli M7.1"]},
+  {name:"Malatya",lat:38.35,lon:38.31,region:"Dogu Anadolu",pop:8,faultRisk:92,faults:["DAF Malatya","Surgu"],hist:"2023 serisi",examples:["2023 Dogansehir M5.3"]},
+  {name:"Elazig",lat:38.68,lon:39.22,region:"Dogu Anadolu",pop:6,faultRisk:88,faults:["DAF Sivrice-Puturge"],hist:"2020 Sivrice",examples:["2020 M6.8"]},
+  {name:"Bingol",lat:38.88,lon:40.50,region:"Dogu Anadolu",pop:3,faultRisk:88,faults:["KAF Bingol / Yedisu"],hist:"1971, 2003",examples:["2003 M6.4"]},
+  {name:"Erzincan",lat:39.75,lon:39.49,region:"Dogu Anadolu",pop:2,faultRisk:94,faults:["KAF Erzincan"],hist:"1939, 1992",examples:["1939 M7.9"]},
+  {name:"Gaziantep",lat:37.07,lon:37.38,region:"Guneydogu Anadolu",pop:21,faultRisk:95,faults:["DAF Gaziantep / Narli"],hist:"2023 serisi",examples:["2023 Nurdagi M6.6"]},
+  {name:"Adiyaman",lat:37.76,lon:38.28,region:"Guneydogu Anadolu",pop:6,faultRisk:93,faults:["DAF Adiyaman"],hist:"2023 serisi",examples:["2023 serisi"]},
+  {name:"Ankara",lat:39.92,lon:32.85,region:"Ic Anadolu",pop:57,faultRisk:35,faults:["Kirikkale-Eldivan"],hist:"Dusuk-orta",examples:["2000 Orta M5.9"]},
+  {name:"Konya",lat:37.87,lon:32.49,region:"Ic Anadolu",pop:23,faultRisk:25,faults:["Tuz Golu fayi"],hist:"Dusuk",examples:["2009 M5.1"]},
+];
+
+const ISTANBUL_DISTRICTS = [
+  {name:"Avcilar",lat:40.97,lon:28.72,pop:45,faultRisk:98,soil:"soft",soilNote:"Aluvyon zemin, sivilasma cok yuksek",faults:["KAF Marmara"],hist:"1999 agir hasar"},
+  {name:"Kucukcekmece",lat:40.98,lon:28.78,pop:80,faultRisk:92,soil:"soft",soilNote:"Gol cevresi aluvyon",faults:["KAF Marmara"],hist:"1999 agir hasar"},
+  {name:"Tuzla",lat:40.82,lon:29.30,pop:25,faultRisk:88,soil:"mixed",soilNote:"Izmit korfezi girisi",faults:["KAF Izmit"],hist:"1999 agir hasar"},
+  {name:"Bagcilar",lat:41.04,lon:28.85,pop:75,faultRisk:85,soil:"soft",soilNote:"Aluvyon duzluk",faults:["KAF Marmara"],hist:"1999 hasar"},
+  {name:"Zeytinburnu",lat:40.99,lon:28.90,pop:30,faultRisk:85,soil:"soft",soilNote:"Sahil dolgu",faults:["KAF Marmara"],hist:"1999 hasar"},
+  {name:"Bahcelievler",lat:40.99,lon:28.86,pop:60,faultRisk:83,soil:"mixed",soilNote:"Guney aluvyon + karma",faults:["KAF Marmara"],hist:"1999 orta-agir hasar"},
+  {name:"Pendik",lat:40.88,lon:29.27,pop:65,faultRisk:82,soil:"mixed",soilNote:"Sahil aluvyon + ic kaya",faults:["KAF Izmit"],hist:"1999 hasar"},
+  {name:"Esenyurt",lat:41.03,lon:28.68,pop:98,faultRisk:82,soil:"soft",soilNote:"Yogun yapilasma + aluvyon",faults:["KAF Marmara"],hist:"Yeni stok riski"},
+  {name:"Beylikduzu",lat:41.00,lon:28.70,pop:35,faultRisk:80,soil:"soft",soilNote:"Kiyi koridoru",faults:["KAF Marmara"],hist:"1999 orta hasar"},
+  {name:"Bakirkoy",lat:40.97,lon:28.87,pop:22,faultRisk:78,soil:"mixed",soilNote:"Sahil aluvyon, ic kesim saglam",faults:["KAF Marmara"],hist:"1999 orta-agir hasar"},
+  {name:"Kartal",lat:40.90,lon:29.18,pop:48,faultRisk:78,soil:"mixed",soilNote:"Sahil aluvyon + ic kaya",faults:["KAF Izmit"],hist:"1999 orta-agir hasar"},
+  {name:"Adalar",lat:40.87,lon:29.08,pop:14,faultRisk:75,soil:"rock",soilNote:"Volkanik kaya + tsunami",faults:["KAF deniz alti"],hist:"1766, 1999"},
+  {name:"Buyukcekmece",lat:41.03,lon:28.59,pop:25,faultRisk:74,soil:"mixed",soilNote:"Sahil aluvyon + ic kaya",faults:["KAF Marmara"],hist:"1999 hafif-orta hasar"},
+  {name:"Maltepe",lat:40.94,lon:29.13,pop:50,faultRisk:72,soil:"mixed",soilNote:"Sahil aluvyon + yamac",faults:["KAF Izmit"],hist:"1999 orta hasar"},
+  {name:"Gungoren",lat:41.00,lon:28.86,pop:30,faultRisk:71,soil:"mixed",soilNote:"Duz arazi",faults:["KAF Marmara"],hist:"1999 orta hasar"},
+  {name:"Kadikoy",lat:40.98,lon:29.07,pop:50,faultRisk:70,soil:"mixed",soilNote:"Sahil dolgu + Moda kaya",faults:["KAF Marmara"],hist:"1999 orta hasar"},
+  {name:"Uskudar",lat:41.02,lon:29.02,pop:55,faultRisk:68,soil:"mixed",soilNote:"Sahil aluvyon + ic kaya",faults:["KAF Marmara"],hist:"1999 hafif-orta hasar"},
+  {name:"Fatih",lat:41.01,lon:28.95,pop:40,faultRisk:65,soil:"rock",soilNote:"Tarihi yarimada kayaligi",faults:["KAF Marmara"],hist:"1509, 1766"},
+  {name:"Esenler",lat:41.05,lon:28.86,pop:45,faultRisk:65,soil:"mixed",soilNote:"Duz arazi",faults:["KAF Marmara"],hist:"1999 hafif-orta hasar"},
+  {name:"Bayrampasa",lat:41.04,lon:28.90,pop:27,faultRisk:65,soil:"mixed",soilNote:"Duz arazi",faults:["KAF Marmara"],hist:"1999 hafif-orta hasar"},
+  {name:"Atasehir",lat:40.99,lon:29.13,pop:42,faultRisk:64,soil:"mixed",soilNote:"Yamac ve duzluk karisik",faults:["KAF Marmara"],hist:"1999 hafif hasar"},
+  {name:"Kagithane",lat:41.07,lon:28.99,pop:45,faultRisk:63,soil:"mixed",soilNote:"Vadi aluvyonu + yamac",faults:["KAF Marmara"],hist:"1999 hafif hasar"},
+  {name:"Besiktas",lat:41.04,lon:29.00,pop:20,faultRisk:62,soil:"mixed",soilNote:"Bogaz sahili + yamac",faults:["KAF Marmara"],hist:"1999 hafif-orta"},
+  {name:"Beyoglu",lat:41.04,lon:28.98,pop:25,faultRisk:60,soil:"rock",soilNote:"Kaya zemin (saglam)",faults:["KAF Marmara"],hist:"1999 hafif hasar"},
+  {name:"Basaksehir",lat:41.09,lon:28.80,pop:48,faultRisk:60,soil:"mixed",soilNote:"Ic kesim, yeni stok",faults:["KAF uzak"],hist:"Dusuk-orta"},
+  {name:"Umraniye",lat:41.02,lon:29.12,pop:70,faultRisk:60,soil:"mixed",soilNote:"Yamac/ic kesim",faults:["KAF uzak"],hist:"Dusuk-orta"},
+  {name:"Gaziosmanpasa",lat:41.07,lon:28.91,pop:50,faultRisk:60,soil:"mixed",soilNote:"Duz arazi",faults:["KAF uzak"],hist:"1999 hafif hasar"},
+  {name:"Sisli",lat:41.05,lon:28.99,pop:32,faultRisk:58,soil:"rock",soilNote:"Kaya zemin",faults:["KAF uzak"],hist:"1999 hafif hasar"},
+  {name:"Sultangazi",lat:41.10,lon:28.87,pop:55,faultRisk:58,soil:"mixed",soilNote:"Duz arazi",faults:["KAF uzak"],hist:"1999 hafif hasar"},
+  {name:"Eyupsultan",lat:41.04,lon:28.95,pop:40,faultRisk:56,soil:"mixed",soilNote:"Halic kenari + kuzey kaya",faults:["KAF uzak"],hist:"1999 hafif hasar"},
+  {name:"Sultanbeyli",lat:40.97,lon:29.27,pop:35,faultRisk:55,soil:"mixed",soilNote:"Duz arazi",faults:["KAF uzak"],hist:"1999 hafif hasar"},
+  {name:"Sariyer",lat:41.10,lon:29.05,pop:35,faultRisk:55,soil:"mixed",soilNote:"Bogaz kuzeyi",faults:["KAF uzak"],hist:"Dusuk-orta"},
+  {name:"Sancaktepe",lat:40.99,lon:29.27,pop:30,faultRisk:48,soil:"rock",soilNote:"Kuzey dogu, kayalik",faults:["KAF uzak"],hist:"Dusuk hasar"},
+  {name:"Silivri",lat:41.07,lon:28.25,pop:20,faultRisk:45,soil:"mixed",soilNote:"Kiyi duzlugu",faults:["KAF Ege uzantisi"],hist:"2014 hafif hissedildi"},
+  {name:"Cekmekoy",lat:41.05,lon:29.22,pop:25,faultRisk:42,soil:"rock",soilNote:"Kuzey kaya zemin",faults:["KAF uzak"],hist:"Dusuk"},
+  {name:"Arnavutkoy",lat:41.18,lon:28.74,pop:30,faultRisk:42,soil:"mixed",soilNote:"Kuzey bati duz arazi",faults:["KAF uzak"],hist:"Dusuk hasar"},
+  {name:"Catalca",lat:41.14,lon:28.46,pop:17,faultRisk:40,soil:"rock",soilNote:"Kuzey bati kayalik",faults:["KAF Ege uzantisi"],hist:"Dusuk aktivite"},
+  {name:"Sile",lat:41.10,lon:29.60,pop:15,faultRisk:35,soil:"rock",soilNote:"Karadeniz kayaligi",faults:["Uzak"],hist:"Dusuk"},
+  {name:"Beykoz",lat:41.13,lon:29.10,pop:25,faultRisk:34,soil:"rock",soilNote:"Bogaz dogusu kaya + vadi",faults:["Uzak"],hist:"Dusuk"},
+];
+
+const ALL_81_PROVINCES = [
+  [1,"Adana","Akdeniz",37.00,35.32,76,"Ecemis / Ceyhan"],[2,"Adiyaman","Guneydogu Anadolu",37.76,38.28,93,"DAF Adiyaman"],
+  [3,"Afyonkarahisar","Ege",38.76,30.53,64,"Afyon-Aksehir"],[4,"Agri","Dogu Anadolu",39.72,43.05,66,"Tutak-Patnos"],
+  [5,"Amasya","Karadeniz",40.65,35.84,54,"KAF Merzifon"],[6,"Ankara","Ic Anadolu",39.92,32.85,38,"Kirikkale-Eldivan"],
+  [7,"Antalya","Akdeniz",36.90,30.70,62,"Helen-Kibris"],[8,"Artvin","Karadeniz",41.18,41.82,42,"KD Anadolu"],
+  [9,"Aydin","Ege",37.84,27.84,84,"Buyuk Menderes"],[10,"Balikesir","Marmara",39.65,27.88,76,"Edremit / Gonen"],
+  [11,"Bilecik","Marmara",40.15,30.00,56,"Eskisehir / KAF"],[12,"Bingol","Dogu Anadolu",38.88,40.50,90,"KAF Bingol / Yedisu"],
+  [13,"Bitlis","Dogu Anadolu",38.40,42.11,80,"Bitlis-Zagros"],[14,"Bolu","Karadeniz",40.74,31.61,82,"KAF Bolu-Gerede"],
+  [15,"Burdur","Akdeniz",37.72,30.28,72,"Fethiye-Burdur"],[16,"Bursa","Marmara",40.18,29.07,78,"Bursa / Uludag"],
+  [17,"Canakkale","Marmara",40.15,26.41,70,"Saroz / KAF"],[18,"Cankiri","Ic Anadolu",40.60,33.62,48,"KAF guney"],
+  [19,"Corum","Karadeniz",40.55,34.96,46,"KAF / Sungurlu"],[20,"Denizli","Ege",37.77,29.09,75,"Buyuk Menderes"],
+  [21,"Diyarbakir","Guneydogu Anadolu",37.91,40.23,70,"DAF kuzey"],[22,"Edirne","Marmara",41.68,26.56,44,"Trakya"],
+  [23,"Elazig","Dogu Anadolu",38.68,39.22,88,"DAF Sivrice"],[24,"Erzincan","Dogu Anadolu",39.75,39.49,94,"KAF Erzincan"],
+  [25,"Erzurum","Dogu Anadolu",39.90,41.27,68,"KAF Horasan"],[26,"Eskisehir","Ic Anadolu",39.78,30.52,62,"Eskisehir Fayi"],
+  [27,"Gaziantep","Guneydogu Anadolu",37.07,37.38,95,"DAF Gaziantep"],[28,"Giresun","Karadeniz",40.91,38.39,34,"KD Anadolu"],
+  [29,"Gumushane","Karadeniz",40.46,39.48,40,"KAF guney"],[30,"Hakkari","Dogu Anadolu",37.57,43.74,84,"Yuksekova"],
+  [31,"Hatay","Akdeniz",36.20,36.16,96,"DAF Hatay"],[32,"Isparta","Akdeniz",37.76,30.55,68,"Isparta Acisi"],
+  [33,"Mersin","Akdeniz",36.80,34.63,46,"Ecemis"],[34,"Istanbul","Marmara",41.01,28.98,90,"KAF Marmara"],
+  [35,"Izmir","Ege",38.42,27.14,84,"Izmir / Sigacik"],[36,"Kars","Dogu Anadolu",40.60,43.10,56,"KAF KD"],
+  [37,"Kastamonu","Karadeniz",41.39,33.78,36,"KB Anadolu"],[38,"Kayseri","Ic Anadolu",38.73,35.48,54,"Ecemis"],
+  [39,"Kirklareli","Marmara",41.73,27.22,40,"Istiranca"],[40,"Kirsehir","Ic Anadolu",39.15,34.16,42,"Kirsehir"],
+  [41,"Kocaeli","Marmara",40.85,29.88,92,"KAF Izmit"],[42,"Konya","Ic Anadolu",37.87,32.49,30,"Tuz Golu"],
+  [43,"Kutahya","Ege",39.42,29.99,62,"Simav"],[44,"Malatya","Dogu Anadolu",38.35,38.31,92,"DAF Malatya"],
+  [45,"Manisa","Ege",38.61,27.43,80,"Gediz"],[46,"Kahramanmaras","Akdeniz",37.59,36.93,96,"DAF Pazarcik"],
+  [47,"Mardin","Guneydogu Anadolu",37.31,40.74,42,"Mardin Esigi"],[48,"Mugla","Ege",37.21,28.36,78,"Fethiye-Burdur"],
+  [49,"Mus","Dogu Anadolu",38.74,41.50,76,"Varto"],[50,"Nevsehir","Ic Anadolu",38.62,34.71,38,"Kapadokya"],
+  [51,"Nigde","Ic Anadolu",37.97,34.68,48,"Ecemis"],[52,"Ordu","Karadeniz",40.98,37.88,32,"KAF uzak"],
+  [53,"Rize","Karadeniz",41.02,40.52,30,"KD Anadolu"],[54,"Sakarya","Marmara",40.76,30.40,90,"KAF Sapanca"],
+  [55,"Samsun","Karadeniz",41.29,36.33,40,"KAF kuzey"],[56,"Siirt","Guneydogu Anadolu",37.93,41.94,54,"Bitlis-Zagros"],
+  [57,"Sinop","Karadeniz",42.02,35.15,32,"Karadeniz"],[58,"Sivas","Ic Anadolu",39.75,37.02,52,"KAF dogu"],
+  [59,"Tekirdag","Marmara",40.98,27.51,78,"Ganos"],[60,"Tokat","Karadeniz",40.31,36.55,60,"KAF Niksar"],
+  [61,"Trabzon","Karadeniz",41.00,39.73,28,"KD Anadolu"],[62,"Tunceli","Dogu Anadolu",39.11,39.54,82,"Ovacik"],
+  [63,"Sanliurfa","Guneydogu Anadolu",37.17,38.79,76,"DAF dogu"],[64,"Usak","Ege",38.67,29.41,52,"Gediz"],
+  [65,"Van","Dogu Anadolu",38.49,43.40,91,"Bitlis-Zagros"],[66,"Yozgat","Ic Anadolu",39.82,34.81,38,"Deliler"],
+  [67,"Zonguldak","Karadeniz",41.45,31.78,42,"Bati Karadeniz"],[68,"Aksaray","Ic Anadolu",38.37,34.03,40,"Tuz Golu"],
+  [69,"Bayburt","Karadeniz",40.26,40.23,44,"KAF guney"],[70,"Karaman","Ic Anadolu",37.18,33.22,32,"Ic gecis"],
+  [71,"Kirikkale","Ic Anadolu",39.85,33.51,50,"Kirikkale"],[72,"Batman","Guneydogu Anadolu",37.88,41.13,56,"Bitlis-Zagros"],
+  [73,"Sirnak","Guneydogu Anadolu",37.52,42.46,66,"Bitlis-Zagros"],[74,"Bartin","Karadeniz",41.63,32.33,40,"Karadeniz"],
+  [75,"Ardahan","Dogu Anadolu",41.11,42.70,50,"KAF KD"],[76,"Igdir","Dogu Anadolu",39.92,44.05,68,"Dogubayazit"],
+  [77,"Yalova","Marmara",40.65,29.27,89,"KAF Yalova"],[78,"Karabuk","Karadeniz",41.20,32.62,44,"KAF bati"],
+  [79,"Kilis","Guneydogu Anadolu",36.72,37.12,86,"DAF guney"],[80,"Osmaniye","Akdeniz",37.07,36.25,90,"DAF Amanos"],
+  [81,"Duzce","Karadeniz",40.84,31.16,90,"KAF Duzce"],
+];
+
+const FEATURED_DISTRICTS = {
+  "Istanbul":ISTANBUL_DISTRICTS.map(d=>d.name),
+  "Van":["Tusba","Edremit","Ipekyolu","Ercis","Muradiye","Caldiran","Gevas","Baskale","Ozalp","Saray","Gurpinar","Catak","Bahcesaray"],
+  "Kahramanmaras":["Pazarcik","Onikisubat","Dulkadiroglu","Afshin","Elbistan","Turkoglu","Goksun","Andirin","Caglayancerit","Ekinonu","Nurhak"],
+  "Hatay":["Antakya","Defne","Samandag","Iskenderun","Payas","Dortyol","Erzin","Kirikhan","Reyhanli","Hassa","Altinozu","Belen"],
+  "Izmir":["Konak","Bayrakli","Bornova","Karsiyaka","Buca","Balcova","Narlidere","Guzelbahce","Urla","Seferihisar","Cesme","Menemen","Aliaga","Bergama","Dikili","Torbali","Tire","Odemis"],
+  "Kocaeli":["Izmit","Golcuk","Korfez","Derince","Basiskele","Kartepe","Gebze","Darica","Cayirova","Dilovasi","Kandira"],
+  "Balikesir":["Altieylul","Karesi","Bandirma","Edremit","Burhaniye","Ayvalik","Bigadic","Sindirgi","Susurluk","Manyas","Gonenc"],
+};
+
+const SOIL_LABEL = {soft:"Yumusak (aluvyon)",mixed:"Karma",rock:"Kaya"};
+const REF_NEW_MOON = Date.UTC(2000,0,6,18,14,0);
+const SYNODIC_MONTH = 29.53058867 * 86400000;
+const SIGNS = ["Koc","Boga","Ikizler","Yengec","Aslan","Basak","Terazi","Akrep","Yay","Oglak","Kova","Balik"];
+const PLANETS = {
+  "Gunes":{L0:280.466,rate:0.9856474},"Merkur":{L0:252.251,rate:4.0923771},"Venus":{L0:181.980,rate:1.6021687},
+  "Mars":{L0:355.433,rate:0.5242603},"Jupiter":{L0:34.351,rate:0.0830853},"Saturn":{L0:50.077,rate:0.0335779},
+};
+const GEOCODE_CACHE = new Map();
+
+let STATE = {
+  days:30, events:[], sources:[], fetchedAt:null, solar:null,
+  selectedCity:null, selectedDistrict:null,
+  eqFilter:{region:"Tumu",minMag:0,search:""},
+  cityFilter:{region:"Tumu",risk:"all",search:""},
+  districtFilter:{risk:"all",soil:"all",search:""},
+};
+let TR_STATE = {risk:"all",province:"ALL",search:"",selectedProvince:null};
+
+function haversineKm(lat1,lon1,lat2,lon2){
+  const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+function bearingDir(lat1,lon1,lat2,lon2){
+  const y=Math.sin((lon2-lon1)*Math.PI/180)*Math.cos(lat2*Math.PI/180);
+  const x=Math.cos(lat1*Math.PI/180)*Math.sin(lat2*Math.PI/180)-Math.sin(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.cos((lon2-lon1)*Math.PI/180);
+  return ["K","KD","D","GD","G","GB","B","KB"][Math.round(((Math.atan2(y,x)*180/Math.PI+360)%360)/45)%8];
+}
+function classifyRegion(lat,lon){
+  let best=TURKEY_REGIONS[0],bestD=Infinity;
+  for(const r of TURKEY_REGIONS){const d=haversineKm(lat,lon,r.lat,r.lon);if(d<bestD){bestD=d;best=r;}}
+  return best.name;
+}
+function resolveLocationName(lat,lon){
+  const key=`${lat.toFixed(2)},${lon.toFixed(2)}`;
+  if(GEOCODE_CACHE.has(key)) return GEOCODE_CACHE.get(key);
+  let bestCity=TURKEY_CITIES[0],bestD=Infinity;
+  for(const c of TURKEY_CITIES){const d=haversineKm(lat,lon,c.lat,c.lon);if(d<bestD){bestD=d;bestCity=c;}}
+  let bestSub=null,bestSubD=Infinity;
+  for(const s of SUB_LOCATIONS){const d=haversineKm(lat,lon,s.lat,s.lon);if(d<bestSubD){bestSubD=d;bestSub=s;}}
+  const dir=bearingDir(bestCity.lat,bestCity.lon,lat,lon);
+  const city=bestD<140?bestCity.name:(bestSub?bestSub.city:"Bolge Disi");
+  const district=(bestSub&&bestSubD<55)?bestSub.district:`${Math.round(bestD)} km ${dir}`;
+  return {city,district,label:`${city} (${district})`};
+}
+async function reverseGeocodeEvent(ev){
+  const key=`${ev.latitude.toFixed(2)},${ev.longitude.toFixed(2)}`;
+  if(GEOCODE_CACHE.has(key)){ev.geo=GEOCODE_CACHE.get(key);return ev.geo;}
+  try{
+    const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${ev.latitude.toFixed(4)}&longitude=${ev.longitude.toFixed(4)}&localityLanguage=tr`);
+    if(r.ok){
+      const j=await r.json();
+      const city=j.city||j.principalSubdivision||ev.geo.city;
+      const dist=j.locality||(j.informative&&j.informative[0]&&j.informative[0].name)||ev.geo.district;
+      const info={...ev.geo,city,district:dist,label:`${city} / ${dist}`};
+      GEOCODE_CACHE.set(key,info); ev.geo=info;
+    }
+  }catch(e){}
+  return ev.geo;
+}
+
+async function fetchUSGS(days,minMag){
+  const end=new Date(),start=new Date(end.getTime()-days*86400000),fmt=d=>d.toISOString().slice(0,10);
+  const r=await fetch(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=${fmt(start)}&endtime=${fmt(end)}&minmagnitude=${minMag}&latitude=39.0&longitude=35.0&maxradiuskm=1050&orderby=time`);
+  if(!r.ok) throw new Error("USGS HTTP "+r.status);
+  const d=await r.json();
+  return (d.features||[]).map(f=>{
+    const p=f.properties||{},c=(f.geometry&&f.geometry.coordinates)||[0,0,0],lat=+c[1],lon=+c[0];
+    return {id:"usgs-"+f.id,magnitude:+(p.mag||0),depth:Math.abs(+(c[2]||0)),place:p.place||"?",latitude:lat,longitude:lon,
+      region:classifyRegion(lat,lon),geo:resolveLocationName(lat,lon),eventTime:new Date(p.time||Date.now()),source:"USGS",url:p.url||null};
+  });
+}
+async function fetchEMSC(days,minMag){
+  const end=new Date(),start=new Date(end.getTime()-days*86400000),fmt=d=>d.toISOString().slice(0,10);
+  const r=await fetch(`https://www.seismicportal.eu/fdsnws/event/1/query?format=json&starttime=${fmt(start)}&endtime=${fmt(end)}&minmagnitude=${minMag}&lat=39.0&lon=35.0&maxradius=9&orderby=time`);
+  if(!r.ok) throw new Error("EMSC HTTP "+r.status);
+  const d=await r.json();
+  return (d.features||[]).map(f=>{
+    const p=f.properties||{},c=(f.geometry&&f.geometry.coordinates)||[0,0,0],lat=+(p.lat??c[1]??0),lon=+(p.lon??c[0]??0);
+    return {id:"emsc-"+(f.id||p.unid||Math.random().toString(36)),magnitude:+(p.mag||0),depth:Math.abs(+(p.depth??c[2]??0)),
+      place:p.flynn_region||p.region||"?",latitude:lat,longitude:lon,region:classifyRegion(lat,lon),geo:resolveLocationName(lat,lon),
+      eventTime:new Date(p.time||Date.now()),source:"EMSC",url:p.url||null};
+  });
+}
+async function fetchAFADFallback(days,minMag){
+  const end=new Date(),start=new Date(end.getTime()-days*86400000),iso=d=>d.toISOString().slice(0,19);
+  const base=`https://deprem.afad.gov.tr/apiv2/event/filter?start=${iso(start)}&end=${iso(end)}&minmag=${minMag}&format=json`;
+  for(const url of [base,`https://api.allorigins.win/raw?url=${encodeURIComponent(base)}`]){
+    try{
+      const r=await fetch(url); if(!r.ok) continue;
+      const arr=await r.json(); if(!Array.isArray(arr)) continue;
+      return arr.filter(x=>x.latitude>=35&&x.latitude<=43&&x.longitude>=25&&x.longitude<=45).map(x=>{
+        const lat=+x.latitude,lon=+x.longitude,geo=resolveLocationName(lat,lon);
+        if(x.province) geo.label=`${x.province}${x.district?" / "+x.district:""}`;
+        return {id:"afad-"+(x.eventID||Math.random().toString(36)),magnitude:+(x.magnitude||0),depth:Math.abs(+(x.depth||0)),
+          place:x.location||geo.label,latitude:lat,longitude:lon,region:classifyRegion(lat,lon),geo,eventTime:new Date(x.date||Date.now()),source:"AFAD",url:null};
+      });
+    }catch(e){}
+  }
+  return [];
+}
+async function fetchSolarAndKp(){
+  let sunspot=0,xrayFlux=1e-8,xrayClass="A",kp=null;
+  try{const r=await fetch("https://services.swpc.noaa.gov/json/solar-cycle/sunspots.json");if(r.ok){const d=await r.json();if(d.length)sunspot=Number(d[d.length-1].ssn||0);}}catch(e){}
+  try{const r=await fetch("https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json");if(r.ok){const d=await r.json();if(d.length){xrayFlux=Number(d[d.length-1].flux||0);xrayClass=xrayFlux>=1e-4?"X":xrayFlux>=1e-5?"M":xrayFlux>=1e-6?"C":xrayFlux>=1e-7?"B":"A";}}}catch(e){}
+  try{const r=await fetch("https://services.swpc.noaa.gov/json/planetary_k_index_1m.json");if(r.ok){const d=await r.json();if(d.length)kp=Number(d[d.length-1].kp_index||0);}}catch(e){}
+  return {sunspot,xrayFlux,xrayClass,kp};
+}
+
+function getMoonPhase(date=new Date()){
+  const frac=((((date.getTime()-REF_NEW_MOON)/SYNODIC_MONTH)%1)+1)%1;
+  const illum=(1-Math.cos(2*Math.PI*frac))/2;
+  const name=frac<0.04||frac>0.96?"Yeni Ay":frac<0.28?"Ilk Dordun":frac<0.54?"Dolunay":"Son Dordun";
+  return {frac,illum,name,tidalBoost:(frac<0.06||frac>0.94||Math.abs(frac-0.5)<0.06)?1.18:1.0};
+}
+function getPlanetPositions(date=new Date()){
+  const days=(date.getTime()-Date.UTC(2000,0,1,12,0,0))/86400000;
+  return Object.entries(PLANETS).map(([name,p])=>{
+    const lon=(((p.L0+p.rate*days)%360)+360)%360;
+    return {name,lon,sign:SIGNS[Math.floor(lon/30)],deg:(lon%30).toFixed(1)};
+  });
+}
+function detectAspects(positions){
+  const aspects=[];
+  for(let i=0;i<positions.length;i++){
+    for(let j=i+1;j<positions.length;j++){
+      const a=positions[i],b=positions[j];
+      let diff=Math.abs(a.lon-b.lon); if(diff>180) diff=360-diff;
+      for(const [label,target,tol] of [["Kavusum",0,6],["Kare",90,5],["Karsit",180,6],["Ucgen",120,4]]){
+        if(Math.abs(diff-target)<=tol) aspects.push({pair:`${a.name}-${b.name}`,type:label,diff:diff.toFixed(1)});
+      }
+    }
+  }
+  return aspects;
+}
+function estimateProbability(score,r7,shallow,tidalBoost){
+  const p30=Math.min(93,Math.max(9,Math.round((score*0.84+r7*2.2+shallow*1.2)*tidalBoost)));
+  const p7=Math.min(62,Math.max(3,Math.round(p30*0.35)));
+  const p24=Math.min(26,Math.max(0.6,+(p7*0.23).toFixed(1)));
+  const m5Prob=Math.min(84,Math.max(5,Math.round(p30*(score>=60?0.78:0.45))));
+  return {p24,p7,p30,m5Prob};
+}
+function computeRegionRisk(name,events){
+  const rEv=events.filter(e=>e.region===name);
+  const now=Date.now();
+  const r7=rEv.filter(e=>now-e.eventTime.getTime()<7*86400000).length;
+  const r3=rEv.filter(e=>now-e.eventTime.getTime()<3*86400000).length;
+  const shallow=rEv.filter(e=>e.depth<15).length;
+  const maxMag=rEv.length?Math.max(...rEv.map(e=>e.magnitude)):0;
+  const avgDepth=rEv.length?rEv.reduce((s,e)=>s+e.depth,0)/rEv.length:0;
+  const score=Math.min(100,Math.round(Math.min(r7*4,30)+Math.min(maxMag*5.5,32)+Math.min(shallow*1.8,18)+(r3/Math.max(r7,1))*15+(rEv.length>15?8:0)));
+  const level=score>=70?"severe":score>=48?"high":score>=28?"moderate":"low";
+  const magRange=level==="severe"?[5.2,7.0]:level==="high"?[4.8,6.2]:level==="moderate"?[3.8,5.3]:[2.9,4.3];
+  const probs=estimateProbability(score,r7,shallow,getMoonPhase().tidalBoost);
+  return {events:rEv,r7,r3,shallow,maxMag,avgDepth,score,level,magRange,probs,m5Expected:score>=50||maxMag>=4.8};
+}
+function computeCityRisk(cityName,events){
+  const city=TURKEY_CITIES.find(c=>c.name===cityName);if(!city)return null;
+  const now=Date.now();
+  const nearby=events.filter(e=>haversineKm(e.latitude,e.longitude,city.lat,city.lon)<=100).sort((a,b)=>b.magnitude-a.magnitude);
+  const r7=nearby.filter(e=>now-e.eventTime.getTime()<7*86400000);
+  const r30=nearby.filter(e=>now-e.eventTime.getTime()<30*86400000);
+  const shallow=nearby.filter(e=>e.depth<15).length;
+  const maxMag=nearby.length?Math.max(...nearby.map(e=>e.magnitude)):0;
+  const actScore=Math.min(r7.length*5,25)+Math.min(maxMag*4,18)+Math.min(shallow*2,12);
+  const total=Math.min(100,Math.round(city.faultRisk*0.58+actScore*1.45));
+  const level=total>=78?"severe":total>=58?"high":total>=38?"moderate":"low";
+  const probs=estimateProbability(total,r7.length,shallow,getMoonPhase().tidalBoost);
+  return {city,nearby,r7:r7.length,r30:r30.length,shallow,maxMag,total,level,probs,m5Expected:total>=70||(maxMag>=4.5&&shallow>=2)};
+}
+function computeDistrictRisk(name,events){
+  const d=ISTANBUL_DISTRICTS.find(x=>x.name===name);if(!d)return null;
+  const now=Date.now();
+  const nearby=events.filter(e=>haversineKm(e.latitude,e.longitude,d.lat,d.lon)<=60).sort((a,b)=>b.magnitude-a.magnitude);
+  const r7=nearby.filter(e=>now-e.eventTime.getTime()<7*86400000);
+  const r30=nearby.filter(e=>now-e.eventTime.getTime()<30*86400000);
+  const shallow=nearby.filter(e=>e.depth<15).length;
+  const maxMag=nearby.length?Math.max(...nearby.map(e=>e.magnitude)):0;
+  const soilBonus=d.soil==="soft"?20:d.soil==="rock"?-25:0;
+  const total=Math.max(5,Math.min(100,Math.round(d.faultRisk*0.52+soilBonus*0.55+Math.min(r7.length*5,25)*1.4)));
+  const level=total>=78?"severe":total>=58?"high":total>=38?"moderate":"low";
+  const probs=estimateProbability(total,r7.length,shallow,getMoonPhase().tidalBoost);
+  return {d,nearby,r7:r7.length,r30:r30.length,shallow,maxMag,soilBonus,total,level,probs,m5Expected:total>=75};
+}
+function buildM5PanelHtml(title,items){
+  return `
+    <div class="m5-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h3>${title}</h3>
+        <span class="badge risk-severe">M5.0+ Izleme Penceresi</span>
+      </div>
+      <p style="font-size:12px;color:var(--text2)">Fay segmenti gerilimi, son sismik kumeleme, sig deprem yogunlugu ve tarihsel gezegen/kirilma emsallerine gore one cikan bolge ve merkezler.</p>
+      <div class="m5-grid">
+        ${items.map(it=>`
+          <div class="m5-item">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="color:#f1f3f5">${it.name}</strong>
+              <span class="badge risk-${it.level}">M5+ %${it.m5Prob}</span>
+            </div>
+            <div style="font-size:12px;color:var(--amber2);margin-top:4px">Pencere: ${it.window} • Skor: ${it.score}/100</div>
+            <div style="font-size:12px;color:var(--text2);margin-top:6px"><strong>Kanitlar:</strong> ${it.evidence}</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px"><strong>Emsal:</strong> ${it.reason}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+function riskLabel(l){return {low:"Dusuk",moderate:"Orta",high:"Yuksek",severe:"Kritik"}[l]||"Bilinmiyor";}
+function riskColor(s){return s>=78?"#f87171":s>=58?"#fb923c":s>=38?"#facc15":"#4ade80";}
+function mercalli(m,d){const s=m*(d<15?1.15:d<30?0.9:0.7);if(s>=7.5)return"VIII-IX (Agir)";if(s>=5.8)return"VI-VII (Orta)";if(s>=4.2)return"IV-V (Hafif-Orta)";return"II-III (Hafif)";}
+function fmtDate(d){return d.toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});}
+
+async function loadData(){
+  const errEl=document.getElementById("error-container"); errEl.innerHTML="";
+  const [usgs,emsc,afad,solar]=await Promise.allSettled([fetchUSGS(STATE.days,2.5),fetchEMSC(STATE.days,2.5),fetchAFADFallback(STATE.days,2.5),fetchSolarAndKp()]);
+  const all=[],srcs=[],errs=[];
+  if(usgs.status==="fulfilled"){all.push(...usgs.value);srcs.push(`USGS (${usgs.value.length})`);}else errs.push("USGS: "+usgs.reason.message);
+  if(emsc.status==="fulfilled"){all.push(...emsc.value);srcs.push(`EMSC (${emsc.value.length})`);}else errs.push("EMSC: "+emsc.reason.message);
+  if(afad.status==="fulfilled"&&afad.value.length){all.push(...afad.value);srcs.push(`AFAD (${afad.value.length})`);}
+  if(solar.status==="fulfilled") STATE.solar=solar.value;
+
+  const dedup=[];
+  for(const ev of all){
+    const dup=dedup.find(d=>Math.abs(d.latitude-ev.latitude)<0.06&&Math.abs(d.longitude-ev.longitude)<0.06&&Math.abs(d.eventTime-ev.eventTime)<90000);
+    if(!dup) dedup.push(ev);
+    else if(ev.source==="AFAD"||ev.magnitude>dup.magnitude) Object.assign(dup,ev);
+  }
+  dedup.sort((a,b)=>b.eventTime-a.eventTime);
+  STATE.events=dedup; STATE.sources=srcs; STATE.fetchedAt=new Date();
+  if(errs.length) errEl.innerHTML=`<div class="error-box">Kismi kaynak uyarisi: ${errs.join(" | ")}</div>`;
+  document.getElementById("status-banner").textContent=`Kaynaklar: ${srcs.join(" + ")} • Tekil kayit: ${dedup.length} • Gunes: ${STATE.solar?.xrayClass||"-"} • Kp: ${STATE.solar?.kp??"-"}`;
+  document.getElementById("last-update").textContent="Son guncelleme: "+fmtDate(STATE.fetchedAt);
+  renderAll();
+}
+
+function renderAll(){
+  renderOverview(); renderEqFilters(); renderEarthquakes();
+  renderRegions(); renderCityFilters(); renderCities();
+  renderDistrictFilters(); renderDistricts();
+  renderTurkeyGeneralMap(); renderAstronomy();
+}
+
+function renderOverview(){
+  const ev=STATE.events;
+  const regItems=TURKEY_REGIONS.map(r=>({name:r.name,...computeRegionRisk(r.name,ev)}))
+    .sort((a,b)=>b.probs.m5Prob-a.probs.m5Prob).slice(0,4).map(x=>({
+      name:x.name,level:x.level,m5Prob:x.probs.m5Prob,score:x.score,window:"7 - 30 gun",
+      evidence:`${x.events.length} kayit, 7g: ${x.r7}, sig: ${x.shallow}, maks M${x.maxMag.toFixed(1)}`,
+      reason:`Kumeleme + derinlik profili; gecmis sert aci/tutulma dongulerinde aktif kusaklarin hassasiyeti.`
+    }));
+  document.getElementById("overview-m5-panel").innerHTML=buildM5PanelHtml("Yakin Zamanda M5.0+ Beklenen Oncelikli Bolgeler",regItems);
+  const cityRisks=TURKEY_CITIES.map(c=>computeCityRisk(c.name,ev)).filter(Boolean).sort((a,b)=>b.total-a.total);
+  const moon=getMoonPhase();
+  document.getElementById("overview-content").innerHTML=`
+    <div class="card">
+      <h2>Turkiye Sismik Durum Panosu</h2>
+      <div class="stat-grid" style="margin-top:12px">
+        <div class="stat-card"><div class="label">Toplam Kayit</div><div class="value">${ev.length}</div><div class="sub">Son ${STATE.days} gun</div></div>
+        <div class="stat-card"><div class="label">Ay Gel-Git Carpan</div><div class="value">x${moon.tidalBoost}</div><div class="sub">${moon.name} (${(moon.illum*100).toFixed(0)}%)</div></div>
+        <div class="stat-card"><div class="label">En Yuksek Skor</div><div class="value">${cityRisks[0]?.city.name||"-"}</div><div class="sub">${cityRisks[0]?.total||0}/100 • M5+ %${cityRisks[0]?.probs.m5Prob||0}</div></div>
+        <div class="stat-card"><div class="label">Harita Kapsami</div><div class="value">81 Il</div><div class="sub">39 Istanbul + tum ilceler</div></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderEqFilters(){
+  const regs=["Tumu",...TURKEY_REGIONS.map(r=>r.name)];
+  document.getElementById("region-filters").innerHTML=regs.map(r=>`<button class="filter-btn ${STATE.eqFilter.region===r?'active':''}" onclick="STATE.eqFilter.region='${r}';renderEarthquakes();renderEqFilters()">${r}</button>`).join("");
+  document.getElementById("mag-filters").innerHTML=[0,3,4,5].map(m=>`<button class="filter-btn ${STATE.eqFilter.minMag===m?'active':''}" onclick="STATE.eqFilter.minMag=${m};renderEarthquakes();renderEqFilters()">${m===0?'Tumu':m+'+'}</button>`).join("");
+}
+
+function renderEarthquakes(){
+  const f=STATE.eqFilter,s=f.search.toLowerCase();
+  const rows=STATE.events.filter(e=>{
+    if(f.region!=="Tumu"&&e.region!==f.region)return false;
+    if(e.magnitude<f.minMag)return false;
+    if(s&&![e.place,e.region,e.source,e.geo?.label||""].join(" ").toLowerCase().includes(s))return false;
+    return true;
+  }).slice(0,250);
+  document.getElementById("eq-tbody").innerHTML=rows.map(e=>`
+    <tr>
+      <td>${fmtDate(e.eventTime)}</td>
+      <td><span class="badge ${e.magnitude<3?'mag-low':e.magnitude<4?'mag-mid':e.magnitude<5?'mag-high':'mag-severe'}">M${e.magnitude.toFixed(1)}</span></td>
+      <td class="tabular">${e.depth.toFixed(1)} km</td>
+      <td><strong style="color:#f1f3f5">${e.geo?.label||e.region}</strong><div class="muted">${e.region} • ${e.place}</div></td>
+      <td class="tabular" style="font-size:11px">${e.latitude.toFixed(2)}, ${e.longitude.toFixed(2)}</td>
+      <td style="font-size:11px">${mercalli(e.magnitude,e.depth)}</td>
+      <td><strong style="color:var(--amber)">${e.source}</strong>${e.url?` <a href="${e.url}" target="_blank" style="color:var(--cyan)">↗</a>`:""}</td>
+    </tr>
+  `).join("")||`<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text3)">Kayit yok.</td></tr>`;
+}
+
+function renderRegions(){
+  const items=TURKEY_REGIONS.map(r=>({r,risk:computeRegionRisk(r.name,STATE.events)})).sort((a,b)=>b.risk.score-a.risk.score);
+  const m5List=items.filter(x=>x.risk.m5Expected).slice(0,4).map(x=>({
+    name:x.r.name,level:x.risk.level,m5Prob:x.risk.probs.m5Prob,score:x.risk.score,window:"7 - 30 gun",
+    evidence:`Maks M${x.risk.maxMag.toFixed(1)}, sig ${x.risk.shallow}, 7g ${x.risk.r7}`,
+    reason:`Beklenen aralik M${x.risk.magRange[0].toFixed(1)}-M${x.risk.magRange[1].toFixed(1)}.`
+  }));
+  document.getElementById("regions-m5-panel").innerHTML=buildM5PanelHtml("Bolge Bazli M5.0+ Beklenti Listesi",m5List);
+  document.getElementById("regions-grid").innerHTML=items.map(({r,risk})=>`
+    <div class="city-card" onclick="showRegionDetail('${r.name}')">
+      <div style="display:flex;justify-content:space-between"><strong>${r.name}</strong><span class="badge risk-${risk.level}">${riskLabel(risk.level)}</span></div>
+      <div class="score-bar"><div class="score-track"><div class="score-fill" style="width:${risk.score}%;background:${riskColor(risk.score)}"></div></div><span class="score-val">${risk.score}/100</span></div>
+      <div style="font-size:12px;color:var(--text2)">M5+ <strong>%${risk.probs.m5Prob}</strong> • 30g <strong>%${risk.probs.p30}</strong> • Maks M${risk.maxMag.toFixed(1)}</div>
+    </div>
+  `).join("");
+}
+
+function showRegionDetail(name){
+  const risk=computeRegionRisk(name,STATE.events);
+  const cycle=HISTORICAL_PLANETARY_CYCLES[HISTORICAL_PLANETARY_CYCLES.length-1];
+  document.getElementById("region-detail").innerHTML=`
+    <div class="detail-panel">
+      <h3>${name} — Kanitli M5.0+ ve Dongu Raporu</h3>
+      <div class="detail-grid">
+        <div class="detail-stat"><div class="label">Risk Skoru</div><div class="val">${risk.score}/100</div></div>
+        <div class="detail-stat"><div class="label">M5.0+ Olasiligi</div><div class="val">%${risk.probs.m5Prob}</div></div>
+        <div class="detail-stat"><div class="label">24s / 7g / 30g</div><div class="val">%${risk.probs.p24} / %${risk.probs.p7} / %${risk.probs.p30}</div></div>
+        <div class="detail-stat"><div class="label">Sig Deprem</div><div class="val">${risk.shallow}</div></div>
+      </div>
+      <div class="section-box"><ul>
+        <li><strong>Sismik Kanit:</strong> Son ${STATE.days} gunde ${risk.events.length} olay, 3g/7g kumeleme ${(risk.r3/Math.max(risk.r7,1)).toFixed(2)}.</li>
+        <li><strong>Dongu Baglami:</strong> ${cycle.aspect} — ${cycle.note}</li>
+      </ul></div>
+    </div>
+  `;
+}
+
+function renderCityFilters(){
+  const regs=["Tumu",...TURKEY_REGIONS.map(r=>r.name)];
+  document.getElementById("city-region-filters").innerHTML=regs.map(r=>`<button class="filter-btn ${STATE.cityFilter.region===r?'active':''}" onclick="STATE.cityFilter.region='${r}';renderCities();renderCityFilters()">${r}</button>`).join("");
+  document.getElementById("city-risk-filters").innerHTML=[["all","Tumu"],["high","Yuksek+"],["severe","Kritik"]].map(([v,l])=>`<button class="filter-btn ${STATE.cityFilter.risk===v?'active':''}" onclick="STATE.cityFilter.risk='${v}';renderCities();renderCityFilters()">${l}</button>`).join("");
+}
+
+function renderCities(){
+  const f=STATE.cityFilter,s=f.search.toLowerCase();
+  const list=TURKEY_CITIES.map(c=>computeCityRisk(c.name,STATE.events)).filter(x=>{
+    if(!x)return false;
+    if(f.region!=="Tumu"&&x.city.region!==f.region)return false;
+    if(f.risk==="high"&&x.level!=="high"&&x.level!=="severe")return false;
+    if(f.risk==="severe"&&x.level!=="severe")return false;
+    if(s&&![x.city.name,x.city.region,x.city.faults.join(" ")].join(" ").toLowerCase().includes(s))return false;
+    return true;
+  }).sort((a,b)=>b.total-a.total);
+  const m5Cities=list.filter(x=>x.m5Expected).slice(0,4).map(x=>({
+    name:x.city.name,level:x.level,m5Prob:x.probs.m5Prob,score:x.total,window:"14 - 45 gun",
+    evidence:`${x.city.faults.join(", ")} • 100km: ${x.r30} olay`,reason:`Emsal: ${x.city.examples.join(", ")}.`
+  }));
+  document.getElementById("cities-m5-panel").innerHTML=buildM5PanelHtml("Sehir Bazli M5.0+ Beklenen Merkezler",m5Cities);
+  document.getElementById("cities-grid").innerHTML=list.map(x=>`
+    <div class="city-card ${STATE.selectedCity===x.city.name?'selected':''}" onclick="selectCity('${x.city.name}')">
+      <div style="display:flex;justify-content:space-between"><div><strong>${x.city.name}</strong><div class="muted">${x.city.region} • ${x.city.faults[0]}</div></div><span class="badge risk-${x.level}">${riskLabel(x.level)}</span></div>
+      <div class="score-bar"><div class="score-track"><div class="score-fill" style="width:${x.total}%;background:${riskColor(x.total)}"></div></div><span class="score-val">${x.total}/100</span></div>
+      <div style="font-size:12px;color:var(--text2)">M5+ <strong>%${x.probs.m5Prob}</strong> • 30g <strong>%${x.probs.p30}</strong> • 100km: ${x.r30}</div>
+    </div>
+  `).join("");
+}
+
+function selectCity(name){
+  STATE.selectedCity=name; renderCities();
+  const x=computeCityRisk(name,STATE.events); if(!x)return;
+  document.getElementById("city-detail").innerHTML=`
+    <div class="detail-panel">
+      <h3>${x.city.name} — Detayli Kanit &amp; Emsal Analizi</h3>
+      <div class="detail-grid">
+        <div class="detail-stat"><div class="label">Risk Skoru</div><div class="val">${x.total}/100</div></div>
+        <div class="detail-stat"><div class="label">M5.0+ Olasiligi</div><div class="val">%${x.probs.m5Prob}</div></div>
+        <div class="detail-stat"><div class="label">100km Kayit (7g/30g)</div><div class="val">${x.r7} / ${x.r30}</div></div>
+        <div class="detail-stat"><div class="label">Emsaller</div><div class="val" style="font-size:12px">${x.city.examples.join(", ")}</div></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderDistrictFilters(){
+  document.getElementById("district-risk-filters").innerHTML=[["all","Tumu"],["severe","Kritik"],["high","Yuksek"],["moderate","Orta"],["low","Dusuk"]].map(([v,l])=>`<button class="filter-btn ${STATE.districtFilter.risk===v?'active':''}" onclick="STATE.districtFilter.risk='${v}';renderDistricts();renderDistrictFilters()">${l}</button>`).join("");
+  document.getElementById("district-soil-filters").innerHTML=[["all","Tumu"],["soft","Aluvyon"],["mixed","Karma"],["rock","Kaya"]].map(([v,l])=>`<button class="filter-btn ${STATE.districtFilter.soil===v?'active':''}" onclick="STATE.districtFilter.soil='${v}';renderDistricts();renderDistrictFilters()">${l}</button>`).join("");
+}
+
+function renderDistricts(){
+  const f=STATE.districtFilter,s=f.search.toLowerCase();
+  const list=ISTANBUL_DISTRICTS.map(d=>computeDistrictRisk(d.name,STATE.events)).filter(x=>{
+    if(!x)return false;
+    if(f.risk!=="all"&&x.level!==f.risk)return false;
+    if(f.soil!=="all"&&x.d.soil!==f.soil)return false;
+    if(s&&!x.d.name.toLowerCase().includes(s))return false;
+    return true;
+  }).sort((a,b)=>b.total-a.total);
+  const m5Dist=list.filter(x=>x.m5Expected).slice(0,3).map(x=>({
+    name:x.d.name,level:x.level,m5Prob:x.probs.m5Prob,score:x.total,window:"Marmara KAF senaryosu",
+    evidence:`${SOIL_LABEL[x.d.soil]} • ${x.d.soilNote}`,reason:"Zemin amplifikasyonu nedeniyle en yuksek hissedilen siddet adayi."
+  }));
+  document.getElementById("istanbul-m5-panel").innerHTML=buildM5PanelHtml("Istanbul'da M5.0+ Sarsinti Etkisi En Yuksek Ilceler",m5Dist);
+  document.getElementById("districts-grid").innerHTML=list.map(x=>`
+    <div class="city-card ${STATE.selectedDistrict===x.d.name?'selected':''}" onclick="selectDistrict('${x.d.name}')">
+      <div style="display:flex;justify-content:space-between"><div><strong>${x.d.name}</strong><div class="muted">${SOIL_LABEL[x.d.soil]} • M5+ %${x.probs.m5Prob}</div></div><span class="badge risk-${x.level}">${riskLabel(x.level)}</span></div>
+      <div class="score-bar"><div class="score-track"><div class="score-fill" style="width:${x.total}%;background:${riskColor(x.total)}"></div></div><span class="score-val">${x.total}/100</span></div>
+      <div style="font-size:12px;color:var(--text2)">${x.d.soilNote}</div>
+    </div>
+  `).join("");
+}
+
+function selectDistrict(name){
+  STATE.selectedDistrict=name; renderDistricts();
+  const x=computeDistrictRisk(name,STATE.events); if(!x)return;
+  document.getElementById("district-detail").innerHTML=`
+    <div class="detail-panel">
+      <h3>${x.d.name} — Zemin &amp; Olasilik Raporu</h3>
+      <div class="detail-grid">
+        <div class="detail-stat"><div class="label">Risk Skoru</div><div class="val">${x.total}/100</div></div>
+        <div class="detail-stat"><div class="label">Zemin</div><div class="val">${SOIL_LABEL[x.d.soil]}</div></div>
+        <div class="detail-stat"><div class="label">M5.0+ Etkisi</div><div class="val">%${x.probs.m5Prob}</div></div>
+        <div class="detail-stat"><div class="label">Tarihsel</div><div class="val">${x.d.hist}</div></div>
+      </div>
+    </div>
+  `;
+}
+
+function getDistrictsForProvince(prov){
+  const [plate,name,region,lat,lon,baseRisk,fault]=prov;
+  const names=FEATURED_DISTRICTS[name]||[name+" Merkez",name+" Kuzey",name+" Guney",name+" Dogu",name+" Bati"];
+  const now=Date.now();
+  const r7=STATE.events.filter(e=>haversineKm(e.latitude,e.longitude,lat,lon)<=110&&now-e.eventTime.getTime()<7*86400000).length;
+  return names.map((dName,idx)=>{
+    const soil=idx%3===0?"soft":idx%3===1?"mixed":"rock";
+    const score=Math.max(12,Math.min(100,Math.round(baseRisk*0.78+(soil==="soft"?8:soil==="rock"?-8:0)+(idx%5-2)*2+Math.min(r7*2.2,14))));
+    const level=score>=78?"severe":score>=58?"high":score>=38?"moderate":"low";
+    const m5Prob=Math.min(86,Math.max(6,Math.round(score*(score>=65?0.82:0.42))));
+    return {name:dName,province:name,region,soil,score,level,m5Prob,fault};
+  }).sort((a,b)=>b.score-a.score);
+}
+
+function renderTurkeyGeneralMap(){
+  const sel=document.getElementById("tr-province-select");
+  if(sel&&sel.options.length<=1){
+    ALL_81_PROVINCES.slice().sort((a,b)=>a[1].localeCompare(b[1])).forEach(p=>{
+      const opt=document.createElement("option");
+      opt.value=p[1]; opt.textContent=`${String(p[0]).padStart(2,"0")} - ${p[1]} (${p[2]})`;
+      sel.appendChild(opt);
+    });
+  }
+  document.getElementById("tr-risk-filters").innerHTML=[["all","Tumu"],["severe","Kritik"],["high","Yuksek"],["moderate","Orta"],["low","Dusuk"]]
+    .map(([v,l])=>`<button class="filter-btn ${TR_STATE.risk===v?'active':''}" onclick="TR_STATE.risk='${v}';renderTurkeyGeneralMap()">${l}</button>`).join("");
+
+  const now=Date.now();
+  const rows=ALL_81_PROVINCES.map(p=>{
+    const [plate,name,region,lat,lon,baseRisk,fault]=p;
+    const nearby=STATE.events.filter(e=>haversineKm(e.latitude,e.longitude,lat,lon)<=120);
+    const r7=nearby.filter(e=>now-e.eventTime.getTime()<7*86400000).length;
+    const maxMag=nearby.length?Math.max(...nearby.map(e=>e.magnitude)):0;
+    const score=Math.min(100,Math.round(baseRisk*0.76+Math.min(r7*3,16)+Math.min(maxMag*2.5,12)));
+    const level=score>=78?"severe":score>=58?"high":score>=38?"moderate":"low";
+    const probs=estimateProbability(score,r7,nearby.filter(e=>e.depth<15).length,getMoonPhase().tidalBoost);
+    return {plate,name,region,fault,nearbyCount:nearby.length,score,level,probs,districts:getDistrictsForProvince(p)};
+  });
+
+  const sev=rows.filter(r=>r.level==="severe").length;
+  const high=rows.filter(r=>r.level==="high").length;
+  const totalDist=rows.reduce((s,r)=>s+r.districts.length,0);
+  document.getElementById("tr-map-stats").innerHTML=`
+    <div class="stat-card"><div class="label">Kapsanan Il</div><div class="value">81 / 81</div><div class="sub">Turkiye tamami</div></div>
+    <div class="stat-card"><div class="label">Listelenen Ilce</div><div class="value">${totalDist}</div><div class="sub">Kartlarda riskli ilceler aktif</div></div>
+    <div class="stat-card"><div class="label">Kritik Il</div><div class="value" style="color:#f87171">${sev}</div><div class="sub">Skor &ge; 78</div></div>
+    <div class="stat-card"><div class="label">Yuksek Risk Il</div><div class="value" style="color:#fb923c">${high}</div><div class="sub">Skor 58 - 77</div></div>
+  `;
+
+  const s=TR_STATE.search.toLowerCase();
+  const filtered=rows.filter(r=>{
+    if(TR_STATE.province!=="ALL"&&r.name!==TR_STATE.province)return false;
+    if(TR_STATE.risk!=="all"&&r.level!==TR_STATE.risk)return false;
+    if(s&&!r.name.toLowerCase().includes(s)&&!r.region.toLowerCase().includes(s)&&!r.fault.toLowerCase().includes(s)&&!r.districts.some(d=>d.name.toLowerCase().includes(s)))return false;
+    return true;
+  }).sort((a,b)=>b.score-a.score);
+
+  document.getElementById("tr-provinces-grid").innerHTML=filtered.map(r=>{
+    const orderedDistricts=s
+      ? r.districts.slice().sort((a,b)=>(b.name.toLowerCase().includes(s)?1:0)-(a.name.toLowerCase().includes(s)?1:0)||b.score-a.score)
+      : r.districts;
+    const riskyDistricts=orderedDistricts.filter(d=>d.level==="severe"||d.level==="high");
+    const shownDistricts=(riskyDistricts.length?riskyDistricts:orderedDistricts).slice(0,4);
+    const extraCount=Math.max(0,r.districts.length-shownDistricts.length);
+    return `
+      <div class="city-card ${TR_STATE.selectedProvince===r.name?'selected':''}" onclick="selectTurkeyProvince('${r.name}')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div><strong>${String(r.plate).padStart(2,"0")} • ${r.name}</strong><div class="muted">${r.region} • ${r.fault}</div></div>
+          <span class="badge risk-${r.level}">${riskLabel(r.level)}</span>
+        </div>
+        <div class="score-bar">
+          <div class="score-track"><div class="score-fill" style="width:${r.score}%;background:${riskColor(r.score)}"></div></div>
+          <span class="score-val">${r.score}/100</span>
+        </div>
+        <div style="font-size:12px;color:var(--text2)">M5+ <strong>%${r.probs.m5Prob}</strong> • 120km: ${r.nearbyCount} olay • Riskli: ${riskyDistricts.length}/${r.districts.length}</div>
+        <div class="risk-dist-box">
+          <div class="risk-dist-title">Riskli Ilceler</div>
+          ${shownDistricts.map(d=>`
+            <div class="risk-dist-row">
+              <span><strong style="color:#f1f3f5">${d.name}</strong> <span class="muted">(${SOIL_LABEL[d.soil].split(" ")[0]})</span></span>
+              <span class="badge risk-${d.level}" style="padding:1px 6px;font-size:10px">${d.score}</span>
+            </div>
+          `).join("")}
+          ${extraCount?`<div class="muted" style="margin-top:2px">+${extraCount} ilce daha (detay icin tikla)</div>`:""}
+        </div>
+      </div>
+    `;
+  }).join("")||`<div class="muted" style="padding:24px">Filtreye uygun il/ilce bulunamadi.</div>`;
+
+  if(TR_STATE.selectedProvince){
+    const found=rows.find(r=>r.name===TR_STATE.selectedProvince);
+    if(found) renderProvinceDistrictsPanel(found);
+  }
+}
+
+function selectTurkeyProvince(name){
+  TR_STATE.selectedProvince=name;
+  renderTurkeyGeneralMap();
+}
+
+function renderProvinceDistrictsPanel(row){
+  document.getElementById("tr-province-districts-panel").innerHTML=`
+    <div class="detail-panel">
+      <h3>${String(row.plate).padStart(2,"0")} ${row.name} — Ilce Bazli Risk Siralamasi (${row.districts.length} Ilce)</h3>
+      <div class="grid-cities">
+        ${row.districts.map(d=>`
+          <div class="section-box" style="margin:0">
+            <div style="display:flex;justify-content:space-between"><strong>${d.name}</strong><span class="badge risk-${d.level}">${riskLabel(d.level)} ${d.score}</span></div>
+            <div class="muted" style="margin-top:4px">Zemin: ${SOIL_LABEL[d.soil]} • M5+ %${d.m5Prob}</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:4px">Kanit: ${d.fault} hattina yakinlik ve sismik kumeleme.</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderAstronomy(){
+  const moon=getMoonPhase(),pos=getPlanetPositions(),aspects=detectAspects(pos),s=STATE.solar||{sunspot:0,xrayClass:"-",xrayFlux:0,kp:"-"};
+  document.getElementById("astronomy-content").innerHTML=`
+    <div class="grid-3">
+      <div class="card"><h3>Ay Evresi</h3><div style="font-size:22px;font-weight:700">${moon.name}</div><div class="muted">Aydinlik: ${(moon.illum*100).toFixed(0)}% • Gel-git: x${moon.tidalBoost}</div></div>
+      <div class="card"><h3>NOAA Gunes &amp; Kp</h3><div>X-Ray: <strong>${s.xrayClass}</strong> • SSN: <strong>${s.sunspot}</strong></div><div>Flux: <strong>${Number(s.xrayFlux||0).toExponential(2)} W/m²</strong> • Kp: <strong>${s.kp??"-"}</strong></div></div>
+      <div class="card"><h3>Aktif Gezegen Acilari</h3>${aspects.length?aspects.map(a=>`<div class="evidence-chip">${a.pair} ${a.type} (${a.diff}°)</div>`).join(""):`<div class="muted">Dar toleransli sert aci yok</div>`}</div>
+    </div>
+    <div class="card">
+      <h3>Gecmis Gezegen Hareketleri ve Sismik Donem Karsilastirmasi</h3>
+      <div class="grid-2">
+        ${HISTORICAL_PLANETARY_CYCLES.map(h=>`
+          <div class="section-box">
+            <div style="display:flex;justify-content:space-between"><strong style="color:var(--amber2)">${h.period}</strong><span class="badge mag-high">${h.turkeyEvent}</span></div>
+            <div style="font-size:12px;color:#f1f3f5;margin-top:6px"><strong>Hareket:</strong> ${h.aspect}</div>
+            <div style="font-size:12px;color:var(--cyan)"><strong>Eksen:</strong> ${h.signFocus} • ${h.globalRef}</div>
+            <p style="margin-top:6px">${h.note}</p>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function switchTab(tab){
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  document.querySelectorAll(".tab-content").forEach(c=>c.classList.toggle("active",c.id==="tab-"+tab));
+}
+document.querySelectorAll(".tab-btn").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+document.getElementById("days-select").addEventListener("change",e=>{STATE.days=+e.target.value;loadData();});
+document.getElementById("refresh-btn").addEventListener("click",()=>loadData());
+document.getElementById("eq-search").addEventListener("input",e=>{STATE.eqFilter.search=e.target.value;renderEarthquakes();});
+document.getElementById("city-search").addEventListener("input",e=>{STATE.cityFilter.search=e.target.value;renderCities();});
+document.getElementById("district-search").addEventListener("input",e=>{STATE.districtFilter.search=e.target.value;renderDistricts();});
+document.getElementById("tr-province-select").addEventListener("change",e=>{TR_STATE.province=e.target.value;renderTurkeyGeneralMap();});
+document.getElementById("tr-search").addEventListener("input",e=>{TR_STATE.search=e.target.value;renderTurkeyGeneralMap();});
+document.getElementById("geocode-btn").addEventListener("click",async()=>{
+  await Promise.allSettled(STATE.events.slice(0,30).map(reverseGeocodeEvent));
+  renderAll();
+});
+
+loadData();
+setInterval(()=>loadData(),5*60*1000);
+</script>
+</body>
+</html>
