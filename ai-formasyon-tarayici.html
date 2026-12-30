@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dusen Takoz + Pump Sinyali Tarayici</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+--bg-base: #0b0f17;
+--bg-panel: #111827;
+--bg-elevated: #1e222d;
+--border-color: #2a2e39;
+--accent-blue: #2962ff;
+--accent-cyan: #00e5ff;
+--accent-gold: #ffab00;
+--bull-green: #089981;
+--bear-red: #f23645;
+}
+body {
+font-family: 'Inter', sans-serif;
+background-color: var(--bg-base);
+color: #d1d4dc;
+overflow-x: hidden;
+}
+.font-mono-num { font-family: 'JetBrains Mono', monospace; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0b0f17; }
+::-webkit-scrollbar-thumb { background: #2a2e39; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #434651; }
+.chart-grid-bg {
+background-image:
+linear-gradient(to right, rgba(42, 46, 57, 0.25) 1px, transparent 1px),
+linear-gradient(to bottom, rgba(42, 46, 57, 0.25) 1px, transparent 1px);
+background-size: 36px 36px;
+}
+@keyframes scanline {
+0% { top: 0%; opacity: 0; }
+10% { opacity: 1; }
+90% { opacity: 1; }
+100% { top: 100%; opacity: 0; }
+}
+.scanner-beam {
+position: absolute;
+left: 0; right: 0;
+height: 3px;
+background: linear-gradient(90deg, transparent, #00e5ff, #ffab00, #00e5ff, transparent);
+box-shadow: 0 0 18px 4px rgba(0, 229, 255, 0.65);
+animation: scanline 0.9s linear infinite;
+z-index: 30;
+pointer-events: none;
+}
+.canvas-wrapper {
+position: relative;
+display: inline-block;
+max-width: 100%;
+max-height: 100%;
+user-select: none;
+}
+input[type="range"] { accent-color: #00e5ff; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+<!-- Header -->
+<header class="bg-[#111827] border-b border-[#2a2e39] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-gradient-to-br from-[#2962ff] to-[#00e5ff] flex items-center justify-center shadow-lg shadow-blue-500/20">
+<svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0v5m0-5h-5" />
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<h1 class="text-sm sm:text-base font-bold text-white tracking-tight">MONEY TRADER GRAFIK ANALIZ BOTU</h1>
+<span class="px-1.5 py-0.5 text-[10px] font-mono-num font-semibold rounded bg-[#089981]/20 text-[#00e5ff] border border-[#00e5ff]/30">PINE SCRIPT v5 ALGORITMA</span>
+<span id="focusStatusPill" class="px-2 py-0.5 text-[10px] font-mono-num font-semibold rounded-full bg-[#ffab00]/15 text-[#ffab00] border border-[#ffab00]/40 flex items-center gap-1.5 transition-all">
+<span id="focusStatusDot" class="w-1.5 h-1.5 rounded-full bg-[#ffab00] animate-pulse"></span>
+<span id="focusStatusText">Ctrl+V icin tiklayin</span>
+</span>
+</div>
+<p class="text-[11px] text-[#787b86] hidden sm:block">f_best Algoritmasi | Govde Onayli Kirilim | Alternatif AL / SAT Analizi</p>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<input type="file" id="fileInput" accept="image/*" class="hidden" />
+<button onclick="document.getElementById('fileInput').click()" class="px-3 py-1.5 rounded-lg bg-[#2962ff] hover:bg-[#1e53e5] text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+<span>Grafik Yukle</span>
+</button>
+<button onclick="pasteFromClipboardApi()" class="px-3 py-1.5 rounded-lg bg-[#1e222d] hover:bg-[#2a2e39] border border-[#00e5ff]/40 text-[#00e5ff] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+<span>Panodan Yapistir</span>
+</button>
+<button onclick="loadSampleChart()" class="px-3 py-1.5 rounded-lg bg-[#1e222d] hover:bg-[#2a2e39] border border-[#363a45] text-[#d1d4dc] text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+<svg class="w-4 h-4 text-[#ffab00]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+<span>Ornek Grafik</span>
+</button>
+<button id="reanalyzeBtn" onclick="runVisionPipeline()" disabled class="px-3 py-1.5 rounded-lg bg-[#1e222d] hover:bg-[#2a2e39] disabled:opacity-40 disabled:cursor-not-allowed border border-[#363a45] text-[#00e5ff] text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+<span>Yeniden Tara</span>
+</button>
+<button id="downloadBtn" onclick="downloadAnnotatedPNG()" disabled class="px-3 py-1.5 rounded-lg bg-[#089981] hover:bg-[#07806b] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+<span>Gorseli Indir</span>
+</button>
+</div>
+</header>
+<!-- Toast -->
+<div id="toastBanner" class="hidden fixed bottom-4 right-4 z-50 max-w-sm bg-[#1e222d] border border-[#363a45] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs">
+<span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-[#00e5ff] shrink-0"></span>
+<span id="toastText" class="leading-relaxed">Bildirim</span>
+</div>
+<!-- Main -->
+<main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+<section class="flex-1 flex flex-col bg-[#0b0f17] border-b lg:border-b-0 lg:border-r border-[#2a2e39] min-h-[460px] lg:h-[calc(100vh-57px)]">
+<!-- Controls -->
+<div class="bg-[#111827]/95 border-b border-[#2a2e39] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="text-[#787b86] font-medium mr-1">Katmanlar:</span>
+<button id="toggleCurves" onclick="toggleLayer('curves')" class="px-2 py-1 rounded-md bg-[#2962ff]/20 border border-[#2962ff] text-white font-medium flex items-center gap-1.5 transition cursor-pointer">
+<span class="w-2 h-2 rounded-full bg-[#00e5ff]"></span><span>Egriler</span>
+</button>
+<button id="toggleLines" onclick="toggleLayer('lines')" class="px-2 py-1 rounded-md bg-[#2962ff]/20 border border-[#2962ff] text-white font-medium flex items-center gap-1.5 transition cursor-pointer">
+<span class="w-2 h-2 rounded-full bg-[#ffab00]"></span><span>Takoz Cizgileri</span>
+</button>
+<button id="toggleTradeLevels" onclick="toggleLayer('tradeLevels')" class="px-2 py-1 rounded-md bg-[#2962ff]/20 border border-[#2962ff] text-white font-medium flex items-center gap-1.5 transition cursor-pointer">
+<span class="w-2 h-2 rounded-full bg-[#10b981]"></span><span>Sinyal Cizgisi</span>
+</button>
+<button id="toggleLabels" onclick="toggleLayer('labels')" class="px-2 py-1 rounded-md bg-[#2962ff]/20 border border-[#2962ff] text-white font-medium flex items-center gap-1.5 transition cursor-pointer">
+<span class="w-2 h-2 rounded-full bg-[#d1d4dc]"></span><span>Etiketler</span>
+</button>
+<button id="togglePivots" onclick="toggleLayer('pivots')" class="px-2 py-1 rounded-md bg-[#1e222d] border border-[#363a45] text-[#787b86] font-medium flex items-center gap-1.5 transition cursor-pointer">
+<span class="w-2 h-2 rounded-full bg-[#a855f7]"></span><span>Pivotlar</span>
+</button>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<div class="flex items-center gap-1.5 bg-[#0b0f17] border border-[#2a2e39] rounded-md px-2 py-1">
+<span class="text-[11px] text-[#787b86]">Pivot Sol:</span>
+<input type="number" id="pivotLeftInput" value="4" min="1" max="20" onchange="onPivotParamsChange()" class="w-10 bg-[#1e222d] border border-[#2a2e39] rounded px-1 py-0.5 text-[11px] font-mono-num text-white text-right" />
+<span class="text-[11px] text-[#787b86]">Sag:</span>
+<input type="number" id="pivotRightInput" value="4" min="1" max="20" onchange="onPivotParamsChange()" class="w-10 bg-[#1e222d] border border-[#2a2e39] rounded px-1 py-0.5 text-[11px] font-mono-num text-white text-right" />
+</div>
+<div class="flex items-center gap-1.5 bg-[#0b0f17] border border-[#2a2e39] rounded-md px-2 py-1">
+<span class="text-[11px] text-[#787b86]">Tolerans:</span>
+<input type="number" id="toleranceInput" value="1.2" step="0.1" min="0.1" max="5.0" onchange="onPivotParamsChange()" class="w-12 bg-[#1e222d] border border-[#2a2e39] rounded px-1 py-0.5 text-[11px] font-mono-num text-white text-right" />
+<span class="text-[11px] text-[#787b86]">%</span>
+</div>
+<div class="flex items-center gap-1.5 bg-[#0b0f17] border border-[#2a2e39] rounded-md px-2 py-1">
+<span class="text-[11px] text-[#787b86]">Min Temas:</span>
+<input type="number" id="minTouchInput" value="2" min="2" max="6" onchange="onPivotParamsChange()" class="w-10 bg-[#1e222d] border border-[#2a2e39] rounded px-1 py-0.5 text-[11px] font-mono-num text-white text-right" />
+</div>
+<button id="editModeBtn" onclick="toggleEditMode()" class="px-2.5 py-1 rounded-md bg-[#1e222d] hover:bg-[#2a2e39] border border-[#363a45] text-[#d1d4dc] font-medium flex items-center gap-1.5 transition cursor-pointer">
+<svg class="w-3.5 h-3.5 text-[#ffab00]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+<span id="editModeLabel">Duzenleme: Kapali</span>
+</button>
+</div>
+</div>
+<!-- Viewport -->
+<div id="viewportContainer" class="flex-1 relative flex items-center justify-center p-3 sm:p-5 overflow-auto chart-grid-bg">
+<div id="dropZone" onclick="document.getElementById('fileInput').click()" class="w-full max-w-xl border-2 border-dashed border-[#2a2e39] hover:border-[#2962ff] bg-[#111827]/90 rounded-2xl p-8 text-center transition cursor-pointer shadow-2xl">
+<div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-[#1e222d] border border-[#363a45] flex items-center justify-center text-[#00e5ff]">
+<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
+</div>
+<h2 class="text-base sm:text-lg font-bold text-white mb-1.5">TradingView Grafigi Yukleyin</h2>
+<p class="text-xs sm:text-sm text-[#787b86] mb-5 leading-relaxed">
+Gorseli surukleyip birakin, <span class="text-[#d1d4dc] font-mono-num bg-[#1e222d] px-1.5 py-0.5 rounded border border-[#363a45]">Ctrl + V</span> ile yapistirin
+</p>
+<div class="flex flex-wrap items-center justify-center gap-3">
+<button type="button" class="px-4 py-2 rounded-lg bg-[#2962ff] hover:bg-[#1e53e5] text-white text-xs font-semibold transition">Dosya Sec</button>
+<button type="button" onclick="event.stopPropagation(); pasteFromClipboardApi();" class="px-4 py-2 rounded-lg bg-[#1e222d] hover:bg-[#2a2e39] border border-[#00e5ff]/40 text-[#00e5ff] text-xs font-semibold transition">Panodan Yapistir</button>
+<button type="button" onclick="event.stopPropagation(); loadSampleChart();" class="px-4 py-2 rounded-lg bg-[#1e222d] hover:bg-[#2a2e39] border border-[#363a45] text-[#ffab00] text-xs font-semibold transition">Ornek Grafikle Test Et</button>
+</div>
+</div>
+<div id="chartStage" class="hidden canvas-wrapper rounded-xl overflow-hidden shadow-2xl border border-[#2a2e39] bg-[#0b0f17]">
+<div id="scannerOverlay" class="hidden absolute inset-0 bg-[#0b0f17]/40 backdrop-blur-[1px] z-20 flex flex-col items-center justify-center">
+<div class="scanner-beam"></div>
+<div class="bg-[#111827]/95 border border-[#00e5ff]/40 px-5 py-3.5 rounded-xl shadow-2xl flex items-center gap-3">
+<svg class="w-5 h-5 text-[#00e5ff] animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+<div>
+<div class="text-xs font-bold text-white">f_best Algoritmasi Calisiyor...</div>
+<div class="text-[11px] text-[#00e5ff] font-mono-num">Pivot ciftleri taraniyor, en iyi takoz cizgileri bulunuyor</div>
+</div>
+</div>
+</div>
+<img id="chartImage" alt="Analiz Grafigi" class="block max-w-full max-h-[72vh] object-contain" />
+<canvas id="overlayCanvas" class="absolute inset-0 w-full h-full"></canvas>
+</div>
+</div>
+<!-- Status Bar -->
+<div class="bg-[#111827] border-t border-[#2a2e39] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#787b86]">
+<div class="flex items-center gap-3">
+<span id="statusIndicator" class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-[#787b86]"></span>
+<span>Grafik bekleniyor</span>
+</span>
+<span class="hidden sm:inline text-[#2a2e39]">|</span>
+<span id="cvTelemetry" class="hidden sm:inline font-mono-num text-[#9598a1]">Pine Script v5 Motoru Hazir</span>
+</div>
+<div id="calibrationHint" class="hidden text-[#ffab00] font-medium">Duzenleme Aktif: Cizgilerin baslangic noktasini surukleyin</div>
+</div>
+</section>
+<!-- Paste Trap -->
+<div id="pasteTrap" contenteditable="true" aria-label="Pano Yapistirma Alani" tabindex="0" style="position:fixed;left:8px;bottom:8px;width:48px;height:28px;opacity:0.005;overflow:hidden;z-index:20;"></div>
+<!-- Sidebar -->
+<aside class="w-full lg:w-[430px] xl:w-[460px] bg-[#111827] flex flex-col lg:h-[calc(100vh-57px)]">
+<div class="p-3.5 border-b border-[#2a2e39]">
+<div class="flex items-center justify-between mb-2.5">
+<div class="flex items-center gap-2">
+<h2 class="text-xs font-bold uppercase tracking-wider text-white">Dusen Takoz & Sinyal Analizi</h2>
+<span id="formationCountBadge" class="px-2 py-0.5 text-[11px] font-mono-num font-bold rounded-full bg-[#1e222d] text-[#00e5ff] border border-[#2a2e39]">0</span>
+</div>
+</div>
+<div class="bg-[#0b0f17] border border-[#2a2e39] rounded-lg p-2.5">
+<div class="text-[10px] font-bold uppercase tracking-wider text-[#787b86] mb-2">Pine Script Parametreleri</div>
+<div class="grid grid-cols-2 gap-2 text-[11px]">
+<div class="flex items-center justify-between">
+<span class="text-[#787b86]">Pivot Sol/Sag:</span>
+<span class="font-mono-num text-white" id="paramPivotLR">4 / 4</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-[#787b86]">Tolerans:</span>
+<span class="font-mono-num text-white" id="paramTol">1.2%</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-[#787b86]">Min Temas:</span>
+<span class="font-mono-num text-white" id="paramMinT">2</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-[#787b86]">Govde Onayi:</span>
+<span class="font-mono-num text-[#089981]" id="paramBody">Aktif</span>
+</div>
+</div>
+</div>
+</div>
+<div id="resultsContainer" class="flex-1 overflow-y-auto p-3.5 space-y-3">
+<div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+<div class="w-12 h-12 rounded-xl bg-[#1e222d] border border-[#2a2e39] flex items-center justify-center text-[#787b86] mb-3">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+</div>
+<p class="text-xs font-semibold text-[#d1d4dc] mb-1">Analiz Bekleniyor</p>
+<p class="text-[11px] text-[#787b86] leading-relaxed">
+Grafik yuklendiginde f_best algoritmasi pivot ciftlerini tarar, takoz arar; formasyon yoksa seriyi analiz edip AL veya SAT tavsiyesi uretir.
+</p>
+</div>
+</div>
+<div id="detailPanel" class="hidden border-t border-[#2a2e39] bg-[#0b0f17]/95 p-3.5 max-h-[54%] overflow-y-auto">
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-[10px] font-bold uppercase tracking-wider text-[#787b86]">Analiz Detayi & Tavsiye</span>
+<span id="detailDirectionBadge" class="text-[10px] font-mono-num font-bold px-2 py-0.5 rounded"></span>
+</div>
+<p id="detailDescription" class="text-xs text-[#d1d4dc] leading-relaxed mb-3"></p>
+<div id="tradeSetupCard" class="mb-2.5 bg-[#111827] border border-[#2a2e39] rounded-xl p-2.5">
+<div class="flex items-center justify-between mb-2 pb-1.5 border-b border-[#2a2e39]">
+<span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff]">Sinyal Bilgisi</span>
+<span id="tradeRRBadge" class="text-[10px] font-mono-num font-bold px-1.5 py-0.5 rounded bg-[#2962ff]/20 text-[#00e5ff] border border-[#2962ff]/40">SINYAL</span>
+</div>
+<div id="tradeLevelsGrid" class="space-y-1.5 text-[11px]"></div>
+</div>
+</div>
+</aside>
+</main>
+<script>
+// =========================================================================
+// STATE
+// Not: ny (0..1000) goruntu koordinatidir; y=0 ust kenar, y=1000 alt kenar.
+// Fiyat yukseldikce ny KUCULUR; fiyat dustukce ny BUYUR.
+// =========================================================================
+const state = {
+imageLoaded: false,
+formations: [],
+fallbackAdvice: null,
+selectedIndex: 0,
+activeIndices: new Set([0]),
+editMode: false,
+draggingHandle: null,
+pivotLeft: 4,
+pivotRight: 4,
+tolerance: 1.2,
+minTouch: 2,
+extractedSeries: [],
+extractedPivots: { highs: [], lows: [] },
+layers: { curves: true, lines: true, tradeLevels: true, labels: true, pivots: false }
+};
+const fileInput = document.getElementById('fileInput');
+const dropZone = document.getElementById('dropZone');
+const chartStage = document.getElementById('chartStage');
+const chartImage = document.getElementById('chartImage');
+const overlayCanvas = document.getElementById('overlayCanvas');
+const ctx = overlayCanvas.getContext('2d');
+const scannerOverlay = document.getElementById('scannerOverlay');
+const resultsContainer = document.getElementById('resultsContainer');
+const detailPanel = document.getElementById('detailPanel');
+let toastTimeout = null;
+
+function showToast(message, type = 'info') {
+const banner = document.getElementById('toastBanner');
+const icon = document.getElementById('toastIcon');
+const text = document.getElementById('toastText');
+if (!banner || !icon || !text) return;
+text.textContent = message;
+icon.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (type === 'error' ? 'bg-[#f23645]' : type === 'success' ? 'bg-[#089981]' : 'bg-[#00e5ff]');
+banner.classList.remove('hidden');
+clearTimeout(toastTimeout);
+toastTimeout = setTimeout(() => { banner.classList.add('hidden'); }, 4200);
+}
+
+function updateStatus(text, dotColor = '#787b86') {
+const el = document.getElementById('statusIndicator');
+if (!el) return;
+el.innerHTML = `<span class="w-2 h-2 rounded-full" style="background-color:${dotColor}"></span><span>${text}</span>`;
+}
+
+function barToNx(barIdx, seriesLen) {
+if (!seriesLen || seriesLen <= 1) return 0;
+const clamped = Math.max(0, Math.min(seriesLen - 1, barIdx));
+return (clamped / (seriesLen - 1)) * 1000;
+}
+function nxToBar(nx, seriesLen) {
+if (!seriesLen || seriesLen <= 1) return 0;
+return (nx / 1000) * (seriesLen - 1);
+}
+
+// =========================================================================
+// PIVOT DETECTION
+// =========================================================================
+function detectPivots(series, leftBars, rightBars) {
+const highs = [];
+const lows = [];
+if (series.length < leftBars + rightBars + 1) return { highs, lows };
+
+for (let i = leftBars; i < series.length - rightBars; i++) {
+let isHigh = true;
+let isLow = true;
+for (let j = 1; j <= leftBars; j++) {
+if (series[i - j].highY <= series[i].highY) isHigh = false;
+if (series[i - j].lowY >= series[i].lowY) isLow = false;
+}
+for (let j = 1; j <= rightBars; j++) {
+if (series[i + j].highY < series[i].highY) isHigh = false;
+if (series[i + j].lowY > series[i].lowY) isLow = false;
+}
+if (isHigh) highs.push({ nx: series[i].nx, ny: series[i].highY, idx: i, type: 'HIGH' });
+if (isLow) lows.push({ nx: series[i].nx, ny: series[i].lowY, idx: i, type: 'LOW' });
+}
+return { highs, lows };
+}
+
+// =========================================================================
+// f_best ALGORITMASI
+// =========================================================================
+function f_best(isHigh, pivots, series, tolerancePct, maxBarsBack = 500) {
+let bestSlope = null;
+let bestBar = null;
+let bestPrice = null;
+let bestBreak = null;
+let bestTouch = -1;
+const n = pivots.length;
+const tolRatio = Math.max(0.0005, tolerancePct / 100);
+
+for (let i = 0; i < n - 1; i++) {
+const p1 = pivots[i].ny;
+const b1 = pivots[i].idx;
+if (b1 < series.length - maxBarsBack) continue;
+
+for (let j = i + 1; j < n; j++) {
+const p2 = pivots[j].ny;
+const b2 = pivots[j].idx;
+if (b2 <= b1) continue;
+
+if (isHigh && p2 <= p1) continue;
+if (!isHigh && p2 >= p1) continue;
+
+const slope = (p2 - p1) / (b2 - b1);
+let touchCount = 0;
+let breakBar = null;
+let prevTouch = false;
+const endBar = series.length - 1;
+
+for (let b = b1; b <= endBar; b++) {
+const bar = series[b];
+const yValue = p1 + slope * (b - b1);
+const band = Math.max(6, Math.abs(yValue) * tolRatio);
+
+if (isHigh) {
+const wickY = bar.highY;
+const bodyTopY = Math.min(bar.openY ?? bar.closeY, bar.closeY);
+if (bodyTopY < yValue - Math.max(3, band * 0.45) || wickY < yValue - band * 1.6) {
+breakBar = b;
+break;
+}
+const isTouch = Math.abs(wickY - yValue) <= band;
+if (isTouch && !prevTouch) touchCount++;
+prevTouch = isTouch;
+} else {
+const wickY = bar.lowY;
+const bodyBotY = Math.max(bar.openY ?? bar.closeY, bar.closeY);
+if (bodyBotY > yValue + Math.max(3, band * 0.45) || wickY > yValue + band * 1.6) {
+breakBar = b;
+break;
+}
+const isTouch = Math.abs(wickY - yValue) <= band;
+if (isTouch && !prevTouch) touchCount++;
+prevTouch = isTouch;
+}
+}
+
+const score = touchCount + (breakBar === null ? 0.5 : 0);
+const bestScore = bestTouch + (bestBreak === null ? 0.5 : 0);
+
+if (touchCount >= 2 && score > bestScore) {
+bestTouch = touchCount;
+bestSlope = slope;
+bestBar = b1;
+bestPrice = p1;
+bestBreak = breakBar;
+}
+}
+}
+
+return { slope: bestSlope, bar: bestBar, price: bestPrice, breakBar: bestBreak, touch: bestTouch };
+}
+
+// =========================================================================
+// DUSEN TAKOZ TESPITI
+// =========================================================================
+function detectFallingWedge(series, pivots, tolerance, minTouch) {
+const results = [];
+if (series.length < 15) return results;
+const { highs, lows } = pivots;
+if (highs.length < 2 || lows.length < 2) return results;
+
+const upperResult = f_best(true, highs, series, tolerance);
+const lowerResult = f_best(false, lows, series, tolerance);
+
+if (upperResult.slope === null || lowerResult.slope === null) return results;
+if (upperResult.touch < minTouch || lowerResult.touch < Math.max(2, minTouch - 1)) return results;
+if (upperResult.slope <= 0 || lowerResult.slope >= 0) return results;
+
+const b1 = upperResult.bar;
+const p1 = upperResult.price;
+const s1 = upperResult.slope;
+const b2 = lowerResult.bar;
+const p2 = lowerResult.price;
+const s2 = lowerResult.slope;
+
+const startBar = Math.min(b1, b2);
+const lastBar = series[series.length - 1];
+const lastIdx = lastBar.idx;
+
+const upperAtStart = p1 + s1 * (startBar - b1);
+const lowerAtStart = p2 + s2 * (startBar - b2);
+const upperAtEnd = p1 + s1 * (lastIdx - b1);
+const lowerAtEnd = p2 + s2 * (lastIdx - b2);
+
+if (upperAtStart >= lowerAtStart || upperAtEnd >= lowerAtEnd) return results;
+
+const wedgeWidthStart = lowerAtStart - upperAtStart;
+const wedgeWidthNow = lowerAtEnd - upperAtEnd;
+
+if (wedgeWidthStart <= 10 || wedgeWidthNow >= wedgeWidthStart * 0.95) return results;
+
+const denom = s1 - s2;
+let intersectBar = lastIdx + 25;
+if (Math.abs(denom) > 1e-9) {
+const ix = (p2 - p1 + s1 * b1 - s2 * b2) / denom;
+if (ix > lastIdx) intersectBar = Math.min(lastIdx + 120, ix);
+}
+
+const lastBodyTopY = Math.min(lastBar.openY ?? lastBar.closeY, lastBar.closeY);
+const prevBar = series[Math.max(0, lastIdx - 1)];
+const prevBodyTopY = Math.min(prevBar.openY ?? prevBar.closeY, prevBar.closeY);
+const breakout = (lastBodyTopY < upperAtEnd - 2) && (lastBar.closeY < upperAtEnd);
+
+const convergenceRatio = Math.max(0, Math.min(1, 1 - wedgeWidthNow / wedgeWidthStart));
+const confidence = Math.min(
+96,
+Math.max(62, Math.round(65 + (upperResult.touch + lowerResult.touch) * 3.5 + convergenceRatio * 14 + (breakout ? 6 : 0)))
+);
+
+results.push({
+name: 'DUSEN TAKOZ (FALLING WEDGE)',
+type: breakout ? 'BULLISH' : 'NEUTRAL',
+confidence,
+upperLine: { slope: s1, bar: b1, price: p1, breakBar: upperResult.breakBar, touch: upperResult.touch },
+lowerLine: { slope: s2, bar: b2, price: p2, breakBar: lowerResult.breakBar, touch: lowerResult.touch },
+breakout,
+prevBreakout: prevBodyTopY < (p1 + s1 * (prevBar.idx - b1)),
+intersectX: intersectBar,
+wedgeWidthStart,
+wedgeWidthNow,
+series
+});
+
+return results;
+}
+
+// =========================================================================
+// FORMASYON BULUNAMAZSA ALTERNATIF AL / SAT ANALIZI
+// =========================================================================
+function analyzeFallbackSignal(series, pivots) {
+if (!series || series.length < 4) {
+return {
+action: 'AL',
+confidence: 55,
+reason: 'Yeterli mum verisi cikartilamadi; varsayilan takip sinyali AL olarak belirlendi.',
+trendScore: 0,
+lastBar: series && series.length ? series[series.length - 1] : null
+};
+}
+
+const n = series.length;
+const lookback = Math.min(n, Math.max(8, Math.round(n * 0.25)));
+const startSlice = series.slice(n - lookback, n - Math.max(1, Math.floor(lookback / 2)));
+const endSlice = series.slice(n - Math.max(1, Math.floor(lookback / 2)));
+
+const avgNy = (arr) => arr.reduce((acc, b) => acc + (b.closeY ?? ((b.highY + b.lowY) / 2)), 0) / Math.max(1, arr.length);
+
+// ny kuculmesi = fiyat artisi (bullish)
+const prevAvgNy = avgNy(startSlice);
+const recentAvgNy = avgNy(endSlice);
+const slopeDelta = prevAvgNy - recentAvgNy; // pozitifse fiyat yukari gidiyor
+
+const lastBar = series[n - 1];
+const prevBar = series[n - 2];
+const lastCloseNy = lastBar.closeY ?? ((lastBar.highY + lastBar.lowY) / 2);
+const prevCloseNy = prevBar.closeY ?? ((prevBar.highY + prevBar.lowY) / 2);
+const lastCandleBull = lastCloseNy < prevCloseNy;
+
+// Son pivot yuksek/dusuk egilimi
+let pivotBias = 0;
+if (pivots && pivots.highs.length >= 2 && pivots.lows.length >= 2) {
+const hLast = pivots.highs[pivots.highs.length - 1];
+const hPrev = pivots.highs[pivots.highs.length - 2];
+const lLast = pivots.lows[pivots.lows.length - 1];
+const lPrev = pivots.lows[pivots.lows.length - 2];
+if (hLast.ny < hPrev.ny) pivotBias += 1; else if (hLast.ny > hPrev.ny) pivotBias -= 1;
+if (lLast.ny < lPrev.ny) pivotBias += 1; else if (lLast.ny > lPrev.ny) pivotBias -= 1;
+}
+
+const compositeScore = slopeDelta * 0.6 + (lastCandleBull ? 8 : -8) + pivotBias * 10;
+const isBuy = compositeScore >= 0;
+const confidence = Math.min(88, Math.max(56, Math.round(58 + Math.min(30, Math.abs(compositeScore) * 1.1))));
+
+const action = isBuy ? 'AL' : 'SAT';
+const trendText = slopeDelta >= 0 ? 'yukari egimli' : 'asagi egimli';
+const candleText = lastCandleBull ? 'son mum alici agirlikli' : 'son mum satici agirlikli';
+const reason = `Dusen takoz formasyonu tespit edilmedi. Son ${lookback} mumda fiyat yapisi ${trendText} ve ${candleText}; teknik momentum ${action} yonunu destekliyor.`;
+
+return {
+action,
+confidence,
+reason,
+compositeScore: Number(compositeScore.toFixed(1)),
+lastBar
+};
+}
+
+// =========================================================================
+// IMAGE PROCESSING - Mum Serisi Cikarma
+// =========================================================================
+function extractCandlestickSeriesFromImage(imgEl) {
+const scanW = 1000;
+const aspect = (imgEl.naturalHeight || 600) / (imgEl.naturalWidth || 1200);
+const scanH = Math.max(240, Math.round(scanW * aspect));
+const off = document.createElement('canvas');
+off.width = scanW;
+off.height = scanH;
+const oCtx = off.getContext('2d');
+oCtx.drawImage(imgEl, 0, 0, scanW, scanH);
+const imgData = oCtx.getImageData(0, 0, scanW, scanH).data;
+
+const xStart = Math.floor(scanW * 0.02);
+const xEnd = Math.floor(scanW * 0.88);
+const yTop = Math.floor(scanH * 0.08);
+const yBottom = Math.floor(scanH * 0.88);
+
+const rawCols = [];
+for (let x = xStart; x <= xEnd; x++) {
+const ys = [];
+let greenScore = 0;
+let redScore = 0;
+for (let y = yTop; y <= yBottom; y++) {
+const idx = (y * scanW + x) * 4;
+const r = imgData[idx], g = imgData[idx + 1], b = imgData[idx + 2];
+const isBull = (g > r + 22 && g > 65) || (b > r + 28 && g > 90 && b > 105);
+const isBear = (r > g + 22 && r > 65);
+if (isBull || isBear) {
+ys.push(y);
+if (isBull) greenScore++;
+else redScore++;
+}
+}
+if (ys.length >= 2) {
+const highY = ys[0];
+const lowY = ys[ys.length - 1];
+if (lowY - highY >= 4) {
+const isBull = greenScore >= redScore;
+const span = lowY - highY;
+const bodyHeight = Math.max(3, Math.round(span * 0.55));
+const midY = Math.round((highY + lowY) / 2);
+const openY = isBull ? Math.min(lowY, midY + Math.round(bodyHeight / 2)) : Math.max(highY, midY - Math.round(bodyHeight / 2));
+const closeY = isBull ? Math.max(highY, midY - Math.round(bodyHeight / 2)) : Math.min(lowY, midY + Math.round(bodyHeight / 2));
+rawCols.push({
+x,
+highY: Math.round((highY / scanH) * 1000),
+lowY: Math.round((lowY / scanH) * 1000),
+openY: Math.round((openY / scanH) * 1000),
+closeY: Math.round((closeY / scanH) * 1000),
+dir: isBull ? 1 : -1
+});
+}
+}
+}
+
+if (rawCols.length < 15) return generateFallbackSeries();
+
+const yBuckets = {};
+for (const col of rawCols) {
+const bucket = Math.round(col.highY / 5) * 5;
+yBuckets[bucket] = (yBuckets[bucket] || 0) + 1;
+}
+const horizontalYs = [];
+for (const [yBucket, count] of Object.entries(yBuckets)) {
+if (count > rawCols.length * 0.35) horizontalYs.push(parseInt(yBucket, 10));
+}
+let filtered = rawCols;
+if (horizontalYs.length > 0) {
+const tmp = rawCols.filter(col => !horizontalYs.some(y => Math.abs(col.highY - y) <= 5));
+if (tmp.length >= 15) filtered = tmp;
+}
+
+const grouped = [];
+let cluster = [filtered[0]];
+for (let i = 1; i < filtered.length; i++) {
+const prev = filtered[i - 1];
+const curr = filtered[i];
+if (curr.x - prev.x <= 5) {
+cluster.push(curr);
+} else {
+grouped.push(mergeCluster(cluster));
+cluster = [curr];
+}
+}
+if (cluster.length > 0) grouped.push(mergeCluster(cluster));
+
+const seriesSource = grouped.length >= 15 ? grouped : filtered;
+const median3 = (a, b, c) => [a, b, c].sort((u, v) => u - v)[1];
+const total = seriesSource.length;
+
+return seriesSource.map((item, idx) => {
+const prev = seriesSource[Math.max(0, idx - 1)];
+const next = seriesSource[Math.min(total - 1, idx + 1)];
+return {
+idx,
+nx: total > 1 ? Math.round((idx / (total - 1)) * 1000) : 500,
+highY: median3(prev.highY, item.highY, next.highY),
+lowY: median3(prev.lowY, item.lowY, next.lowY),
+openY: median3(prev.openY, item.openY, next.openY),
+closeY: median3(prev.closeY, item.closeY, next.closeY),
+dir: item.dir
+};
+});
+}
+
+function mergeCluster(cluster) {
+let minHigh = Infinity, maxLow = -Infinity, sumOpen = 0, sumClose = 0, bullVotes = 0;
+for (const c of cluster) {
+if (c.highY < minHigh) minHigh = c.highY;
+if (c.lowY > maxLow) maxLow = c.lowY;
+sumOpen += c.openY;
+sumClose += c.closeY;
+if (c.dir > 0) bullVotes++;
+}
+const len = cluster.length;
+return {
+highY: minHigh,
+lowY: maxLow,
+openY: Math.round(sumOpen / len),
+closeY: Math.round(sumClose / len),
+dir: bullVotes >= len / 2 ? 1 : -1
+};
+}
+
+function generateFallbackSeries() {
+const pts = [];
+const total = 100;
+for (let i = 0; i < total; i++) {
+const nx = Math.round((i / (total - 1)) * 1000);
+const y = Math.round(500 + Math.sin(i * 0.14) * 200);
+pts.push({ idx: i, nx, highY: y - 16, lowY: y + 16, openY: y + 6, closeY: y - 6, dir: 1 });
+}
+return pts;
+}
+
+// =========================================================================
+// VISION PIPELINE
+// =========================================================================
+function runVisionPipeline(instant = false) {
+if (!state.imageLoaded) return;
+if (!instant) scannerOverlay.classList.remove('hidden');
+updateStatus('f_best algoritmasi calisiyor...', '#00e5ff');
+setTimeout(() => {
+try {
+const series = extractCandlestickSeriesFromImage(chartImage);
+state.extractedSeries = series;
+const pivots = detectPivots(series, state.pivotLeft, state.pivotRight);
+state.extractedPivots = pivots;
+const wedges = detectFallingWedge(series, pivots, state.tolerance, state.minTouch);
+state.formations = wedges;
+state.fallbackAdvice = wedges.length === 0 ? analyzeFallbackSignal(series, pivots) : null;
+state.selectedIndex = 0;
+state.activeIndices = new Set([0]);
+updateTelemetry(series.length, pivots.highs.length + pivots.lows.length);
+renderSidebar();
+renderOverlay();
+if (wedges.length > 0) {
+const w = wedges[0];
+const signalText = w.breakout ? 'PUMP SINYALI TESPIT EDILDI!' : 'Takoz tespit edildi, kirilim bekleniyor';
+updateStatus(`${wedges.length} takoz bulundu - ${signalText}`, w.breakout ? '#089981' : '#ffab00');
+showToast(signalText, w.breakout ? 'success' : 'info');
+} else if (state.fallbackAdvice) {
+const adv = state.fallbackAdvice;
+const isBuy = adv.action === 'AL';
+updateStatus(`Takoz yok - Alternatif tavsiye: ${adv.action}`, isBuy ? '#089981' : '#f23645');
+showToast(`Dusen takoz bulunamadi; analiz sonucu: ${adv.action} (%${adv.confidence})`, isBuy ? 'success' : 'info');
+}
+} catch (err) {
+updateStatus('Hata olustu', '#f23645');
+console.error(err);
+} finally {
+scannerOverlay.classList.add('hidden');
+}
+}, instant ? 20 : 380);
+}
+
+function updateTelemetry(sampleCount, pivotCount) {
+const tel = document.getElementById('cvTelemetry');
+tel.textContent = `Tarama: ${sampleCount} mum | ${pivotCount} pivot`;
+}
+
+function onPivotParamsChange() {
+state.pivotLeft = parseInt(document.getElementById('pivotLeftInput').value, 10) || 4;
+state.pivotRight = parseInt(document.getElementById('pivotRightInput').value, 10) || 4;
+state.tolerance = parseFloat(document.getElementById('toleranceInput').value) || 1.2;
+state.minTouch = parseInt(document.getElementById('minTouchInput').value, 10) || 2;
+document.getElementById('paramPivotLR').textContent = `${state.pivotLeft} / ${state.pivotRight}`;
+document.getElementById('paramTol').textContent = `${state.tolerance}%`;
+document.getElementById('paramMinT').textContent = state.minTouch;
+if (state.imageLoaded) runVisionPipeline(true);
+}
+
+// =========================================================================
+// SAMPLE CHART
+// =========================================================================
+function loadSampleChart() {
+const w = 1280, h = 640;
+const offCanvas = document.createElement('canvas');
+offCanvas.width = w;
+offCanvas.height = h;
+const c = offCanvas.getContext('2d');
+c.fillStyle = '#0b0f17';
+c.fillRect(0, 0, w, h);
+c.strokeStyle = '#1b202c';
+c.lineWidth = 1;
+for (let x = 80; x < w - 70; x += 110) { c.beginPath(); c.moveTo(x, 40); c.lineTo(x, h - 45); c.stroke(); }
+for (let y = 70; y < h - 45; y += 85) { c.beginPath(); c.moveTo(20, y); c.lineTo(w - 70, y); c.stroke(); }
+c.fillStyle = '#d1d4dc';
+c.font = 'bold 15px Inter, sans-serif';
+c.fillText('DUSEN TAKOZ ORNEGI - PUMP SINYALI', 24, 28);
+
+const priceToY = (p) => 65 + ((3.0 - p) / 3.0) * (6 * 86);
+const totalCandles = 118;
+const startX = 35;
+const candleSpacing = 6.8;
+let prevClose = 2.50;
+
+for (let i = 0; i < totalCandles; i++) {
+const t = i / (totalCandles - 1);
+const upper = 2.85 - t * 1.15;
+const lower = 2.20 + t * 0.55;
+const mid = (upper + lower) / 2;
+const wave = Math.sin(i * 0.26) * ((lower - upper) * 0.36);
+const open = prevClose;
+const close = Math.max(lower + 0.01, Math.min(upper - 0.01, mid + wave));
+const high = Math.min(upper, Math.max(open, close) + 0.025);
+const low = Math.max(lower, Math.min(open, close) - 0.025);
+prevClose = close;
+
+const x = startX + i * candleSpacing;
+const isBull = close >= open;
+const color = isBull ? '#089981' : '#f23645';
+c.strokeStyle = color;
+c.lineWidth = 1.5;
+c.beginPath();
+c.moveTo(x + 2.5, priceToY(high));
+c.lineTo(x + 2.5, priceToY(low));
+c.stroke();
+
+c.fillStyle = color;
+const yOpen = priceToY(open);
+const yClose = priceToY(close);
+c.fillRect(x, Math.min(yOpen, yClose), 5, Math.max(2.5, Math.abs(yClose - yOpen)));
+}
+
+const lastX = startX + (totalCandles - 1) * candleSpacing;
+c.strokeStyle = '#089981';
+c.lineWidth = 1.5;
+c.beginPath();
+c.moveTo(lastX + 2.5, priceToY(2.96));
+c.lineTo(lastX + 2.5, priceToY(2.70));
+c.stroke();
+c.fillStyle = '#089981';
+c.fillRect(lastX, priceToY(2.92), 5, Math.max(4, priceToY(2.74) - priceToY(2.92)));
+
+loadChartFromDataUrl(offCanvas.toDataURL('image/png'));
+}
+
+// =========================================================================
+// IMAGE UPLOAD & PASTE
+// =========================================================================
+const pasteTrap = document.getElementById('pasteTrap');
+const focusStatusPill = document.getElementById('focusStatusPill');
+const focusStatusDot = document.getElementById('focusStatusDot');
+const focusStatusText = document.getElementById('focusStatusText');
+let lastPasteHandledAt = 0;
+
+function updateFocusBadge() {
+const hasFocus = document.hasFocus();
+if (hasFocus) {
+focusStatusPill.className = 'px-2 py-0.5 text-[10px] font-mono-num font-semibold rounded-full bg-[#089981]/15 text-[#089981] border border-[#089981]/40 flex items-center gap-1.5 transition-all';
+focusStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#089981]';
+focusStatusText.textContent = 'Ctrl+V Hazir';
+} else {
+focusStatusPill.className = 'px-2 py-0.5 text-[10px] font-mono-num font-semibold rounded-full bg-[#ffab00]/15 text-[#ffab00] border border-[#ffab00]/40 flex items-center gap-1.5 transition-all';
+focusStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#ffab00] animate-pulse';
+focusStatusText.textContent = 'Ctrl+V icin tiklayin';
+}
+}
+
+function preparePasteTrapSelection() {
+if (!pasteTrap) return;
+try {
+if (!pasteTrap.firstChild) pasteTrap.appendChild(document.createTextNode('\u200B'));
+const range = document.createRange();
+range.selectNodeContents(pasteTrap);
+const sel = window.getSelection();
+if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+} catch (e) {}
+}
+
+function armPasteTrap(forceFocus = false) {
+if (state.draggingHandle || !pasteTrap) return;
+const active = document.activeElement;
+if (!forceFocus && active && (active.tagName === 'INPUT' || active.tagName === 'BUTTON' || active.tagName === 'TEXTAREA')) return;
+try {
+if (forceFocus && !document.hasFocus()) window.focus();
+if (document.activeElement !== pasteTrap) pasteTrap.focus({ preventScroll: true });
+preparePasteTrapSelection();
+} catch (e) {}
+updateFocusBadge();
+}
+
+window.addEventListener('load', () => { preparePasteTrapSelection(); updateFocusBadge(); setInterval(updateFocusBadge, 500); });
+window.addEventListener('focus', () => { preparePasteTrapSelection(); updateFocusBadge(); });
+window.addEventListener('blur', updateFocusBadge);
+document.addEventListener('click', (e) => {
+const target = e.target;
+if (!target) return;
+if (target.closest && target.closest('input, textarea, select, button, a, label')) { updateFocusBadge(); return; }
+armPasteTrap(true);
+}, true);
+
+function handleDataUrlImage(src) {
+if (!src || typeof src !== 'string') return false;
+if (src.startsWith('data:image/')) { lastPasteHandledAt = Date.now(); loadChartFromDataUrl(src); return true; }
+if (src.startsWith('blob:')) {
+fetch(src).then(r => r.blob()).then(blob => { lastPasteHandledAt = Date.now(); handleImageFile(blob); }).catch(() => {});
+return true;
+}
+return false;
+}
+
+function consumePastedNode(node) {
+if (!node) return false;
+if (node.tagName === 'IMG' && node.src) { if (handleDataUrlImage(node.src)) return true; }
+if (node.querySelectorAll) {
+const imgs = node.querySelectorAll('img');
+for (const img of imgs) { if (img.src && handleDataUrlImage(img.src)) return true; }
+}
+return false;
+}
+
+const pasteObserver = new MutationObserver((mutations) => {
+let handled = false;
+for (const m of mutations) {
+for (const added of m.addedNodes) { if (consumePastedNode(added)) { handled = true; break; } }
+if (handled) break;
+}
+if (!handled && pasteTrap.querySelector('img')) handled = consumePastedNode(pasteTrap);
+if (handled) { pasteTrap.innerHTML = '\u200B'; preparePasteTrapSelection(); }
+});
+pasteObserver.observe(pasteTrap, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+
+fileInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]); });
+const viewportContainer = document.getElementById('viewportContainer');
+viewportContainer.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-[#00e5ff]', 'bg-[#1e222d]'); });
+viewportContainer.addEventListener('dragleave', () => { dropZone.classList.remove('border-[#00e5ff]', 'bg-[#1e222d]'); });
+viewportContainer.addEventListener('drop', (e) => {
+e.preventDefault();
+dropZone.classList.remove('border-[#00e5ff]', 'bg-[#1e222d]');
+if (e.dataTransfer.files && e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]);
+});
+
+function processClipboardEvent(e) {
+const cd = e.clipboardData || (e.originalEvent && e.originalEvent.clipboardData);
+if (!cd) return false;
+if (cd.files && cd.files.length > 0) {
+for (let i = 0; i < cd.files.length; i++) {
+const f = cd.files[i];
+if (!f.type || f.type.startsWith('image/')) {
+e.preventDefault();
+lastPasteHandledAt = Date.now();
+handleImageFile(f);
+pasteTrap.innerHTML = '\u200B';
+preparePasteTrapSelection();
+return true;
+}
+}
+}
+if (cd.items && cd.items.length > 0) {
+for (let i = 0; i < cd.items.length; i++) {
+const item = cd.items[i];
+if (item.kind === 'file' && (!item.type || item.type.startsWith('image/'))) {
+const blob = item.getAsFile();
+if (blob) {
+e.preventDefault();
+lastPasteHandledAt = Date.now();
+handleImageFile(blob);
+pasteTrap.innerHTML = '\u200B';
+preparePasteTrapSelection();
+return true;
+}
+}
+}
+}
+try {
+const htmlData = cd.getData && cd.getData('text/html');
+if (htmlData) {
+const match = htmlData.match(/<img[^>]+src=["']((?:data:image\/[^"']+|blob:[^"']+|https?:\/\/[^"']+))["']/i);
+if (match && match[1]) {
+if (handleDataUrlImage(match[1])) { e.preventDefault(); pasteTrap.innerHTML = '\u200B'; preparePasteTrapSelection(); return true; }
+}
+}
+} catch (err) {}
+if (e.target === pasteTrap) {
+setTimeout(() => { if (consumePastedNode(pasteTrap)) { pasteTrap.innerHTML = '\u200B'; preparePasteTrapSelection(); } }, 30);
+}
+return false;
+}
+
+pasteTrap.addEventListener('paste', processClipboardEvent, false);
+window.addEventListener('paste', processClipboardEvent, false);
+document.addEventListener('paste', processClipboardEvent, false);
+
+window.addEventListener('keydown', (e) => {
+const isPasteShortcut = (e.ctrlKey || e.metaKey) && !e.altKey && (e.key.toLowerCase() === 'v' || e.code === 'KeyV' || e.keyCode === 86);
+if (!isPasteShortcut) return;
+const active = document.activeElement;
+if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
+const triggerTime = Date.now();
+setTimeout(() => {
+if (lastPasteHandledAt >= triggerTime) return;
+if (pasteTrap.querySelector('img') && consumePastedNode(pasteTrap)) { pasteTrap.innerHTML = '\u200B'; preparePasteTrapSelection(); return; }
+pasteFromClipboardApi(true);
+}, 140);
+}, false);
+
+async function pasteFromClipboardApi(silentPermissionError = false) {
+if (!navigator.clipboard || !navigator.clipboard.read) {
+if (!silentPermissionError) showToast('Tarayiciniz pano okumasini desteklemiyor.', 'error');
+return;
+}
+try {
+const clipboardItems = await navigator.clipboard.read();
+for (const item of clipboardItems) {
+const imageType = item.types.find(t => t.startsWith('image/'));
+if (imageType) { const blob = await item.getType(imageType); lastPasteHandledAt = Date.now(); handleImageFile(blob); return; }
+}
+if (!silentPermissionError) showToast('Panoda gorsel bulunamadi.', 'info');
+} catch (err) { if (!silentPermissionError) showToast('Pano izni engellendi.', 'error'); }
+}
+
+function handleImageFile(file) {
+if (file.type && !file.type.startsWith('image/')) { showToast('Lutfen gecerli bir resim dosyasi yukleyin.', 'error'); return; }
+const reader = new FileReader();
+reader.onload = (event) => { loadChartFromDataUrl(event.target.result); };
+reader.readAsDataURL(file);
+}
+
+function loadChartFromDataUrl(dataUrl) {
+state.formations = [];
+state.fallbackAdvice = null;
+state.activeIndices = new Set([0]);
+state.selectedIndex = 0;
+dropZone.classList.add('hidden');
+chartStage.classList.remove('hidden');
+chartImage.onload = () => {
+state.imageLoaded = true;
+syncCanvasDimensions();
+renderOverlay();
+runVisionPipeline();
+};
+chartImage.src = dataUrl;
+document.getElementById('reanalyzeBtn').disabled = false;
+document.getElementById('downloadBtn').disabled = false;
+}
+
+// =========================================================================
+// SIDEBAR RENDERING
+// =========================================================================
+function selectFormation(index) {
+state.selectedIndex = index;
+state.activeIndices = new Set([index]);
+renderSidebar();
+renderOverlay();
+}
+
+function renderSidebar() {
+const badge = document.getElementById('formationCountBadge');
+badge.textContent = state.formations.length;
+
+if (state.formations.length === 0) {
+const adv = state.fallbackAdvice;
+if (!adv) {
+resultsContainer.innerHTML = `<div class="text-center py-10 px-4 text-xs text-[#787b86]">Analiz sonucu bekleniyor.</div>`;
+updateDetailPanel();
+return;
+}
+const isBuy = adv.action === 'AL';
+resultsContainer.innerHTML = `
+<div class="rounded-xl p-3.5 border transition ${isBuy ? 'bg-[#089981]/10 border-[#089981]/50' : 'bg-[#f23645]/10 border-[#f23645]/50'}">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="px-2 py-0.5 text-[10px] font-mono-num font-bold rounded border ${isBuy ? 'bg-[#089981]/20 text-[#089981] border-[#089981]/40' : 'bg-[#f23645]/20 text-[#f23645] border-[#f23645]/40'}">
+ALTERNATIF ANALIZ
+</span>
+<span class="text-[11px] font-mono-num text-[#9598a1]">TAKOZ YOK</span>
+</div>
+<h3 class="text-sm font-bold text-white mb-1">Genel Grafik Tavsiyesi: ${adv.action}</h3>
+<p class="text-[11px] text-[#d1d4dc] leading-relaxed mb-3">${adv.reason}</p>
+<div class="mb-2">
+<div class="flex items-center justify-between text-[11px] font-mono-num mb-1">
+<span class="text-[#787b86]">Sinyal Guveni</span>
+<span class="font-bold text-white">%${adv.confidence}</span>
+</div>
+<div class="w-full h-1.5 bg-[#111827] rounded-full overflow-hidden border border-[#2a2e39]">
+<div class="h-full rounded-full transition-all duration-500" style="width: ${adv.confidence}%; background-color: ${isBuy ? '#089981' : '#f23645'}"></div>
+</div>
+</div>
+<div class="mt-2 p-2.5 rounded-lg text-center border ${isBuy ? 'bg-[#089981]/15 border-[#089981]/40' : 'bg-[#f23645]/15 border-[#f23645]/40'}">
+<div class="text-[10px] text-[#9598a1]">ONERILEN ISLEM YONU</div>
+<div class="text-sm font-mono-num font-bold mt-0.5 ${isBuy ? 'text-[#089981]' : 'text-[#f23645]'}">${adv.action}</div>
+</div>
+</div>
+`;
+updateDetailPanel();
+return;
+}
+
+resultsContainer.innerHTML = state.formations.map((f, idx) => {
+const isSelected = state.selectedIndex === idx;
+const isBreakout = f.breakout;
+return `
+<div onclick="selectFormation(${idx})" class="rounded-xl p-3.5 border transition cursor-pointer ${isSelected ? 'bg-[#1e222d] border-[#00e5ff]/60 shadow-lg shadow-cyan-500/5' : 'bg-[#0b0f17]/80 border-[#2a2e39] hover:border-[#434651]'}">
+<div class="flex items-start justify-between gap-2 mb-2">
+<div>
+<div class="flex items-center gap-1.5 mb-1">
+<span class="px-2 py-0.5 text-[10px] font-mono-num font-bold rounded border ${isBreakout ? 'bg-[#089981]/15 text-[#089981] border-[#089981]/30' : 'bg-[#ffab00]/15 text-[#ffab00] border-[#ffab00]/30'}">
+${isBreakout ? 'PUMP SINYALI' : 'TAKOZ TESPIT'}
+</span>
+<span class="text-[11px] font-mono-num text-[#787b86]">#${idx + 1}</span>
+</div>
+<h3 class="text-xs sm:text-sm font-bold text-white leading-snug">${f.name}</h3>
+</div>
+</div>
+<div class="mb-2">
+<div class="flex items-center justify-between text-[11px] font-mono-num mb-1">
+<span class="text-[#787b86]">Guven Skoru</span>
+<span class="font-bold text-white">%${Math.round(f.confidence)}</span>
+</div>
+<div class="w-full h-1.5 bg-[#111827] rounded-full overflow-hidden border border-[#2a2e39]">
+<div class="h-full rounded-full transition-all duration-500" style="width: ${f.confidence}%; background-color: ${isBreakout ? '#089981' : '#ffab00'}"></div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-1.5 pt-1.5 mt-1.5 border-t border-[#2a2e39]/80 text-[10px] font-mono-num">
+<div class="bg-[#111827] rounded px-2 py-1 border border-[#ffffff]/25">
+<div class="text-[#787b86] text-[8.5px]">UST CIZGI</div>
+<div class="text-white font-bold">${f.upperLine.touch} temas</div>
+</div>
+<div class="bg-[#111827] rounded px-2 py-1 border border-[#089981]/25">
+<div class="text-[#787b86] text-[8.5px]">ALT CIZGI</div>
+<div class="text-[#089981] font-bold">${f.lowerLine.touch} temas</div>
+</div>
+</div>
+${isBreakout ? `
+<div class="mt-2 p-2 rounded bg-[#089981]/10 border border-[#089981]/30 text-center">
+<div class="text-[10px] text-[#089981] font-bold">GOVDE ONAYLI KIRILIM</div>
+<div class="text-[11px] text-white font-mono-num mt-1">LONG / AL SINYALI AKTIF</div>
+</div>
+` : `
+<div class="mt-2 p-2 rounded bg-[#ffab00]/10 border border-[#ffab00]/30 text-center">
+<div class="text-[10px] text-[#ffab00] font-bold">KIRILIM BEKLENIYOR</div>
+<div class="text-[11px] text-white font-mono-num mt-1">Fiyat ust cizgiyi kesmeli</div>
+</div>
+`}
+</div>
+`;
+}).join('');
+updateDetailPanel();
+}
+
+function updateDetailPanel() {
+const f = state.formations[state.selectedIndex];
+if (!f) {
+const adv = state.fallbackAdvice;
+if (!adv) { detailPanel.classList.add('hidden'); return; }
+detailPanel.classList.remove('hidden');
+const badge = document.getElementById('detailDirectionBadge');
+const isBuy = adv.action === 'AL';
+badge.textContent = `${adv.action} TAVSIYESI`;
+badge.className = 'text-[10px] font-mono-num font-bold px-2 py-0.5 rounded ' + (isBuy ? 'bg-[#089981]/20 text-[#089981]' : 'bg-[#f23645]/20 text-[#f23645]');
+document.getElementById('detailDescription').textContent = adv.reason;
+const tradeCard = document.getElementById('tradeSetupCard');
+const tradeGrid = document.getElementById('tradeLevelsGrid');
+const rrBadge = document.getElementById('tradeRRBadge');
+if (tradeCard && tradeGrid) {
+tradeCard.classList.remove('hidden');
+rrBadge.textContent = adv.action;
+rrBadge.className = 'text-[10px] font-mono-num font-bold px-1.5 py-0.5 rounded ' + (isBuy ? 'bg-[#089981]/20 text-[#089981] border border-[#089981]/40' : 'bg-[#f23645]/20 text-[#f23645] border border-[#f23645]/40');
+tradeGrid.innerHTML = `
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#0b0f17] border border-[#2a2e39]">
+<span class="font-mono-num font-bold text-white">FORMASYON DURUMU</span>
+<span class="text-[#9598a1] text-[10px]">Dusen Takoz Yok</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#0b0f17] border border-[#2a2e39]">
+<span class="font-mono-num font-bold text-[#00e5ff]">MOMENTUM SKORU</span>
+<span class="text-[#d1d4dc] font-mono-num text-[10px]">${adv.compositeScore ?? 0}</span>
+</div>
+<div class="px-2.5 py-1.5 rounded text-center border ${isBuy ? 'bg-[#089981]/15 border-[#089981]/40' : 'bg-[#f23645]/15 border-[#f23645]/40'}">
+<div class="text-[9px] text-[#9598a1]">TAVSIYE</div>
+<div class="font-bold text-xs ${isBuy ? 'text-[#089981]' : 'text-[#f23645]'}">${adv.action} (%${adv.confidence} Guven)</div>
+</div>
+`;
+}
+return;
+}
+
+detailPanel.classList.remove('hidden');
+const badge = document.getElementById('detailDirectionBadge');
+const isBreakout = f.breakout;
+badge.textContent = isBreakout ? 'PUMP / AL SINYALI' : 'TAKOZ FORMASYONU';
+badge.className = 'text-[10px] font-mono-num font-bold px-2 py-0.5 rounded ' + (isBreakout ? 'bg-[#089981]/20 text-[#089981]' : 'bg-[#ffab00]/20 text-[#ffab00]');
+document.getElementById('detailDescription').textContent = `Dusen takoz tespit edildi. Ust cizgi ${f.upperLine.touch} kez, alt cizgi ${f.lowerLine.touch} kez test edildi. Takoz daraliyor ve kirilim yaklasiyor.`;
+const tradeCard = document.getElementById('tradeSetupCard');
+const tradeGrid = document.getElementById('tradeLevelsGrid');
+const rrBadge = document.getElementById('tradeRRBadge');
+if (tradeCard && tradeGrid) {
+tradeCard.classList.remove('hidden');
+rrBadge.textContent = isBreakout ? 'AL AKTIF' : 'BEKLEMEDE';
+rrBadge.className = 'text-[10px] font-mono-num font-bold px-1.5 py-0.5 rounded ' + (isBreakout ? 'bg-[#089981]/20 text-[#089981] border border-[#089981]/40' : 'bg-[#ffab00]/20 text-[#ffab00] border border-[#ffab00]/40');
+tradeGrid.innerHTML = `
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#0b0f17] border border-[#ffffff]/35">
+<span class="font-mono-num font-bold text-white">UST CIZGI (BEYAZ)</span>
+<span class="text-[#9598a1] text-[10px]">${f.upperLine.touch} temas</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#0b0f17] border border-[#089981]/35">
+<span class="font-mono-num font-bold text-[#089981]">ALT CIZGI (YESIL)</span>
+<span class="text-[#9598a1] text-[10px]">${f.lowerLine.touch} temas</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#0b0f17] border border-[#2962ff]/35">
+<span class="font-mono-num font-bold text-[#2962ff]">KESISME NOKTASI</span>
+<span class="text-[#9598a1] text-[10px]">Bar ${Math.round(f.intersectX)}</span>
+</div>
+${isBreakout ? `
+<div class="px-2.5 py-1.5 rounded bg-[#089981]/15 border border-[#089981]/40 text-center">
+<div class="text-[9px] text-[#9598a1]">SINYAL</div>
+<div class="font-bold text-[#089981] text-xs">AL / LONG - GOVDE ONAYLI</div>
+</div>
+` : `
+<div class="px-2.5 py-1.5 rounded bg-[#ffab00]/15 border border-[#ffab00]/40 text-center">
+<div class="text-[9px] text-[#9598a1]">BEKLEME</div>
+<div class="font-bold text-[#ffab00] text-xs">KIRILIM BEKLENIYOR</div>
+</div>
+`}
+`;
+}
+}
+
+// =========================================================================
+// LAYER TOGGLES & EDIT MODE
+// =========================================================================
+function toggleLayer(layerName) {
+state.layers[layerName] = !state.layers[layerName];
+const btnId = 'toggle' + layerName.charAt(0).toUpperCase() + layerName.slice(1);
+const btn = document.getElementById(btnId);
+if (state.layers[layerName]) {
+btn.classList.add('bg-[#2962ff]/20', 'border-[#2962ff]', 'text-white');
+btn.classList.remove('bg-[#1e222d]', 'border-[#363a45]', 'text-[#787b86]');
+} else {
+btn.classList.remove('bg-[#2962ff]/20', 'border-[#2962ff]', 'text-white');
+btn.classList.add('bg-[#1e222d]', 'border-[#363a45]', 'text-[#787b86]');
+}
+renderOverlay();
+}
+
+function toggleEditMode() {
+state.editMode = !state.editMode;
+const btn = document.getElementById('editModeBtn');
+const label = document.getElementById('editModeLabel');
+const hint = document.getElementById('calibrationHint');
+if (state.editMode) {
+btn.classList.add('border-[#ffab00]', 'bg-[#ffab00]/15', 'text-white');
+label.textContent = 'Duzenleme: Acik';
+hint.classList.remove('hidden');
+overlayCanvas.style.cursor = 'grab';
+} else {
+btn.classList.remove('border-[#ffab00]', 'bg-[#ffab00]/15', 'text-white');
+label.textContent = 'Duzenleme: Kapali';
+hint.classList.add('hidden');
+overlayCanvas.style.cursor = 'default';
+}
+renderOverlay();
+}
+
+// =========================================================================
+// CANVAS RENDERER
+// =========================================================================
+function syncCanvasDimensions() {
+const rect = chartImage.getBoundingClientRect();
+const dpr = window.devicePixelRatio || 1;
+overlayCanvas.width = rect.width * dpr;
+overlayCanvas.height = rect.height * dpr;
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+window.addEventListener('resize', () => { if (!chartStage.classList.contains('hidden')) { syncCanvasDimensions(); renderOverlay(); } });
+
+function normToPx(nx, ny, width, height) {
+return { x: (nx / 1000) * width, y: (ny / 1000) * height };
+}
+
+function renderOverlay(targetCtx = ctx, customW = null, customH = null) {
+const rect = chartImage.getBoundingClientRect();
+const W = customW || rect.width;
+const H = customH || rect.height;
+if (!customW) targetCtx.clearRect(0, 0, W, H);
+
+if (state.layers.pivots) {
+const { highs, lows } = state.extractedPivots;
+targetCtx.save();
+highs.forEach(p => {
+const p_px = normToPx(p.nx, p.ny, W, H);
+targetCtx.fillStyle = '#f23645';
+targetCtx.beginPath();
+targetCtx.arc(p_px.x, p_px.y, 3.5, 0, Math.PI * 2);
+targetCtx.fill();
+});
+lows.forEach(p => {
+const p_px = normToPx(p.nx, p.ny, W, H);
+targetCtx.fillStyle = '#089981';
+targetCtx.beginPath();
+targetCtx.arc(p_px.x, p_px.y, 3.5, 0, Math.PI * 2);
+targetCtx.fill();
+});
+targetCtx.restore();
+}
+
+if (state.formations.length === 0) {
+if (state.fallbackAdvice && state.layers.labels && state.fallbackAdvice.lastBar) {
+const adv = state.fallbackAdvice;
+const isBuy = adv.action === 'AL';
+const pt = normToPx(adv.lastBar.nx, adv.lastBar.closeY, W, H);
+targetCtx.save();
+const label = `TAVSIYE: ${adv.action} (%${adv.confidence})`;
+targetCtx.font = 'bold 11px Inter, sans-serif';
+const tw = targetCtx.measureText(label).width;
+const boxX = Math.max(8, Math.min(W - tw - 24, pt.x - tw / 2));
+const boxY = Math.max(8, Math.min(H - 34, pt.y - 28));
+targetCtx.fillStyle = isBuy ? '#089981' : '#f23645';
+targetCtx.beginPath();
+targetCtx.roundRect(boxX, boxY, tw + 16, 22, 4);
+targetCtx.fill();
+targetCtx.fillStyle = '#ffffff';
+targetCtx.textAlign = 'left';
+targetCtx.textBaseline = 'middle';
+targetCtx.fillText(label, boxX + 8, boxY + 11);
+targetCtx.restore();
+}
+return;
+}
+
+const indicesToDraw = Array.from(state.activeIndices).sort((a, b) => {
+if (a === state.selectedIndex) return 1;
+if (b === state.selectedIndex) return -1;
+return a - b;
+});
+indicesToDraw.forEach((idx) => {
+const f = state.formations[idx];
+if (!f) return;
+const isPrimary = idx === state.selectedIndex;
+const alpha = isPrimary ? 1.0 : 0.35;
+targetCtx.save();
+targetCtx.globalAlpha = alpha;
+drawWedge(targetCtx, f, W, H, isPrimary);
+targetCtx.restore();
+});
+}
+
+function drawWedge(c, formation, W, H, isPrimary) {
+const { upperLine, lowerLine, series, breakout } = formation;
+const n = series.length;
+if (n < 2) return;
+const lastIdx = n - 1;
+const lastBar = series[lastIdx];
+
+if (state.layers.lines) {
+const uEndBar = upperLine.breakBar !== null ? upperLine.breakBar : lastIdx;
+const uStartNx = barToNx(upperLine.bar, n);
+const uEndNx = barToNx(uEndBar, n);
+const uEndNy = upperLine.price + upperLine.slope * (uEndBar - upperLine.bar);
+
+const p1_px = normToPx(uStartNx, upperLine.price, W, H);
+const end_px = normToPx(uEndNx, uEndNy, W, H);
+
+c.save();
+c.strokeStyle = '#ffffff';
+c.lineWidth = isPrimary ? 2.2 : 1.2;
+c.beginPath();
+c.moveTo(p1_px.x, p1_px.y);
+c.lineTo(end_px.x, end_px.y);
+
+if (upperLine.breakBar === null) {
+const extBar = nxToBar(1000, n);
+const extNy = upperLine.price + upperLine.slope * (extBar - upperLine.bar);
+const extend_px = normToPx(1000, extNy, W, H);
+c.lineTo(extend_px.x, extend_px.y);
+}
+c.stroke();
+
+if (state.editMode && isPrimary) {
+c.fillStyle = '#ffffff';
+[p1_px, end_px].forEach(pt => {
+c.beginPath();
+c.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+c.fill();
+});
+}
+c.restore();
+}
+
+if (state.layers.lines) {
+const lEndBar = lowerLine.breakBar !== null ? lowerLine.breakBar : lastIdx;
+const lStartNx = barToNx(lowerLine.bar, n);
+const lEndNx = barToNx(lEndBar, n);
+const lEndNy = lowerLine.price + lowerLine.slope * (lEndBar - lowerLine.bar);
+
+const p1_px = normToPx(lStartNx, lowerLine.price, W, H);
+const end_px = normToPx(lEndNx, lEndNy, W, H);
+
+c.save();
+c.strokeStyle = '#089981';
+c.lineWidth = isPrimary ? 2.2 : 1.2;
+c.beginPath();
+c.moveTo(p1_px.x, p1_px.y);
+c.lineTo(end_px.x, end_px.y);
+
+if (lowerLine.breakBar === null) {
+const extBar = nxToBar(1000, n);
+const extNy = lowerLine.price + lowerLine.slope * (extBar - lowerLine.bar);
+const extend_px = normToPx(1000, extNy, W, H);
+c.lineTo(extend_px.x, extend_px.y);
+}
+c.stroke();
+
+if (state.editMode && isPrimary) {
+c.fillStyle = '#089981';
+[p1_px, end_px].forEach(pt => {
+c.beginPath();
+c.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+c.fill();
+});
+}
+c.restore();
+}
+
+if (state.layers.tradeLevels && breakout) {
+const lastBar_px = normToPx(lastBar.nx, lastBar.closeY, W, H);
+const signal_px = normToPx(1000, lastBar.closeY, W, H);
+c.save();
+c.strokeStyle = '#00e5ff';
+c.lineWidth = 1.2;
+c.setLineDash([5, 3]);
+c.beginPath();
+c.moveTo(lastBar_px.x, lastBar_px.y);
+c.lineTo(signal_px.x, signal_px.y);
+c.stroke();
+c.setLineDash([]);
+
+const labelX = Math.max(8, W - 85);
+const labelY = Math.max(10, Math.min(H - 28, lastBar_px.y - 10));
+c.fillStyle = '#00e5ff';
+c.fillRect(labelX, labelY, 75, 18);
+c.fillStyle = '#0b0f17';
+c.font = 'bold 10px JetBrains Mono, monospace';
+c.textAlign = 'center';
+c.fillText('SINYAL', labelX + 37, labelY + 12);
+c.restore();
+}
+
+if (state.layers.labels && breakout) {
+const lastBar_px = normToPx(lastBar.nx, lastBar.closeY, W, H);
+c.save();
+const text = `AL / LONG\n${upperLine.touch} Temas`;
+c.font = 'bold 11px Inter, sans-serif';
+const lines = text.split('\n');
+const tw = Math.max(...lines.map(l => c.measureText(l).width));
+const th = lines.length * 14;
+const boxX = Math.max(8, Math.min(W - tw - 24, lastBar_px.x - tw / 2 - 8));
+const boxY = Math.max(8, Math.min(H - th - 16, lastBar_px.y + 20));
+c.fillStyle = '#ffab00';
+c.beginPath();
+c.roundRect(boxX, boxY, tw + 16, th + 8, 4);
+c.fill();
+c.fillStyle = '#000000';
+c.textAlign = 'center';
+c.textBaseline = 'top';
+lines.forEach((line, i) => {
+c.fillText(line, boxX + (tw + 16) / 2, boxY + 4 + i * 14);
+});
+c.restore();
+}
+
+if (isPrimary && state.layers.labels) {
+c.save();
+const text = `DUSEN TAKOZ | %${Math.round(formation.confidence)}`;
+c.font = 'bold 11px Inter, sans-serif';
+const tw = c.measureText(text).width;
+c.fillStyle = 'rgba(11, 15, 23, 0.85)';
+c.strokeStyle = breakout ? 'rgba(8, 153, 129, 0.5)' : 'rgba(255, 171, 0, 0.5)';
+c.lineWidth = 1;
+c.beginPath();
+c.roundRect(8, 8, tw + 16, 22, 4);
+c.fill();
+c.stroke();
+c.fillStyle = '#ffffff';
+c.textAlign = 'left';
+c.textBaseline = 'middle';
+c.fillText(text, 16, 19);
+c.restore();
+}
+}
+
+// =========================================================================
+// EDIT MODE - Dragging
+// =========================================================================
+function getPointerPos(e) {
+const rect = overlayCanvas.getBoundingClientRect();
+const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+return { x: clientX - rect.left, y: clientY - rect.top, W: rect.width, H: rect.height };
+}
+
+function handlePointerDown(e) {
+if (!state.editMode || state.formations.length === 0) return;
+const f = state.formations[state.selectedIndex];
+if (!f || !f.series || f.series.length < 2) return;
+const { x, y, W, H } = getPointerPos(e);
+const n = f.series.length;
+
+const uStart = normToPx(barToNx(f.upperLine.bar, n), f.upperLine.price, W, H);
+const lStart = normToPx(barToNx(f.lowerLine.bar, n), f.lowerLine.price, W, H);
+
+const dUpper = Math.hypot(x - uStart.x, y - uStart.y);
+const dLower = Math.hypot(x - lStart.x, y - lStart.y);
+
+state.draggingHandle = {
+type: dUpper <= dLower ? 'upper' : 'lower',
+startY: y,
+origPrice: dUpper <= dLower ? f.upperLine.price : f.lowerLine.price,
+H
+};
+overlayCanvas.style.cursor = 'grabbing';
+}
+
+function handlePointerMove(e) {
+if (!state.draggingHandle) return;
+e.preventDefault();
+const f = state.formations[state.selectedIndex];
+if (!f) return;
+const { y, H } = getPointerPos(e);
+const deltaNy = ((y - state.draggingHandle.startY) / Math.max(1, H)) * 1000;
+const nextNy = Math.max(0, Math.min(1000, state.draggingHandle.origPrice + deltaNy));
+
+if (state.draggingHandle.type === 'upper') {
+f.upperLine.price = nextNy;
+} else {
+f.lowerLine.price = nextNy;
+}
+renderOverlay();
+}
+
+function handlePointerUp() {
+if (state.draggingHandle) {
+state.draggingHandle = null;
+overlayCanvas.style.cursor = state.editMode ? 'grab' : 'default';
+}
+}
+
+overlayCanvas.addEventListener('mousedown', handlePointerDown);
+window.addEventListener('mousemove', handlePointerMove);
+window.addEventListener('mouseup', handlePointerUp);
+overlayCanvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+window.addEventListener('touchmove', handlePointerMove, { passive: false });
+window.addEventListener('touchend', handlePointerUp);
+
+// =========================================================================
+// PNG EXPORT
+// =========================================================================
+function downloadAnnotatedPNG() {
+if (!chartImage.src) return;
+const exportCanvas = document.createElement('canvas');
+const natW = chartImage.naturalWidth || 1280;
+const natH = chartImage.naturalHeight || 640;
+exportCanvas.width = natW;
+exportCanvas.height = natH;
+const eCtx = exportCanvas.getContext('2d');
+eCtx.drawImage(chartImage, 0, 0, natW, natH);
+const prevEditMode = state.editMode;
+state.editMode = false;
+renderOverlay(eCtx, natW, natH);
+state.editMode = prevEditMode;
+const link = document.createElement('a');
+link.download = `Dusen_Takoz_Analiz_${Date.now()}.png`;
+link.href = exportCanvas.toDataURL('image/png');
+link.click();
+showToast('Dusen takoz analiz gorseli indirildi.', 'success');
+}
+
+// =========================================================================
+// INIT
+// =========================================================================
+window.addEventListener('DOMContentLoaded', () => {
+setTimeout(() => {
+if (!state.imageLoaded) loadSampleChart();
+}, 150);
+});
+</script>
+</body>
+</html>

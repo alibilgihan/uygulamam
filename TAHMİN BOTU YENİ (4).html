@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MONEY TRADER SIHIRLI CIZGILER PRO [TR] — Canli Tarayici</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            terminal: {
+              bg: '#070a0f',
+              card: '#0d121b',
+              panel: '#121926',
+              border: '#1e293b',
+              accent: '#facc15',
+              bull: '#00e676',
+              bear: '#ff5252',
+              cyan: '#38bdf8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #070a0f;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070a0f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .live-dot {
+      animation: pulse-glow 1.8s infinite ease-in-out;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 3px;
+      background: #1e293b;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #facc15;
+      margin-top: -5px;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.5);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-yellow-400/20 selection:text-yellow-300">
+
+  <!-- TOP NAVIGATION & CONTROL BAR -->
+  <header class="sticky top-0 z-40 bg-[#0a0e17]/95 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
+    <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-yellow-400/20 to-amber-600/10 border border-yellow-400/40 flex items-center justify-center shadow-lg shadow-yellow-500/5">
+          <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">
+              MONEY TRADER <span class="text-yellow-400">SIHIRLI CIZGILER PRO</span> <span class="text-xs font-mono text-slate-400">[TR]</span>
+            </h1>
+            <span id="connStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+              <span id="connStatusText">COKLU TUNEL AKTIF</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 font-mono">
+            Binance &amp; Bybit Marjin/Vadeli | Son 2 Kapanmis Mum | RSI &lt; 30 Short Yok / RSI &gt; 80 Long Yok
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <!-- Timeframe Selector -->
+        <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-lg p-1 gap-0.5" id="tfButtonGroup" title="Zaman Dilimi Secimi">
+          <span class="text-[10px] font-mono font-semibold text-slate-500 px-1.5 hidden xl:inline">PERIYOT:</span>
+          <button type="button" data-tf="1m" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">1m</button>
+          <button type="button" data-tf="3m" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">3m</button>
+          <button type="button" data-tf="5m" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">5m</button>
+          <button type="button" data-tf="15m" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition bg-yellow-400 text-slate-950 shadow-sm">15m</button>
+          <button type="button" data-tf="30m" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">30m</button>
+          <button type="button" data-tf="1h" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">1h</button>
+          <button type="button" data-tf="2h" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">2h</button>
+          <button type="button" data-tf="4h" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">4h</button>
+          <button type="button" data-tf="1d" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">1d</button>
+        </div>
+
+        <!-- Exchange Filter -->
+        <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-lg p-1 text-xs font-mono">
+          <button type="button" data-exchange="ALL" class="ex-btn px-2.5 py-1 rounded-md bg-yellow-400 text-slate-950 font-bold transition">TUMU</button>
+          <button type="button" data-exchange="BINANCE" class="ex-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">BINANCE</button>
+          <button type="button" data-exchange="BYBIT" class="ex-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">BYBIT</button>
+        </div>
+
+        <!-- Direction Filter -->
+        <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-lg p-1 text-xs font-mono">
+          <button type="button" data-dir="ALL" class="dir-btn px-2.5 py-1 rounded-md bg-slate-700 text-white font-semibold transition">HEPSI</button>
+          <button type="button" data-dir="LONG" class="dir-btn px-2.5 py-1 rounded-md text-emerald-400 hover:bg-emerald-500/10 transition">LONG</button>
+          <button type="button" data-dir="SHORT" class="dir-btn px-2.5 py-1 rounded-md text-rose-400 hover:bg-rose-500/10 transition">SHORT</button>
+        </div>
+
+        <!-- Toggle Indicator Settings Panel -->
+        <button id="toggleSettingsBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-yellow-400 font-mono text-xs font-semibold transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>INDIKATOR AYARLARI</span>
+        </button>
+
+        <!-- Auto-Refresh Countdown & Toggle -->
+        <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-mono">
+          <button id="toggleAutoBtn" type="button" class="text-emerald-400 hover:text-emerald-300 font-bold pr-1.5 border-r border-slate-800" title="Otomatik Yenilemeyi Durdur / Baslat">
+            OTO: ACIK
+          </button>
+          <span class="text-slate-400 pl-1">Yenileme:</span>
+          <span id="countdownTimer" class="text-yellow-400 font-bold tabular-nums w-6 text-right">60s</span>
+        </div>
+
+        <!-- Manual Scan Button -->
+        <button id="manualScanBtn" type="button" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 active:scale-[0.98] text-slate-950 font-bold text-xs transition shadow-md shadow-yellow-400/10">
+          <svg id="scanIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>SIMDI TARA</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- QUICK SCORE FILTER & ACTIVE PARAMETERS BAR -->
+    <div class="max-w-[1680px] mx-auto mt-2.5 pt-2.5 border-t border-slate-800/60 flex flex-wrap items-center justify-between gap-3">
+      <!-- Score Filter (Puan Ayari) -->
+      <div class="flex flex-wrap items-center gap-3 bg-slate-900/70 border border-slate-800/90 rounded-lg px-3 py-1.5">
+        <div class="flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-yellow-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+          </svg>
+          <span class="text-xs font-bold text-white font-mono">PUAN AYARI (MIN):</span>
+        </div>
+
+        <input id="minScoreSlider" type="range" min="0" max="99" step="1" value="0" class="w-28 sm:w-36" />
+
+        <div class="flex items-center gap-1">
+          <input id="minScoreInput" type="number" min="0" max="99.5" step="0.5" value="0" class="w-16 bg-slate-950 border border-slate-700 rounded px-2 py-0.5 text-xs font-mono font-bold text-yellow-400 text-center focus:outline-none focus:border-yellow-400" />
+          <span class="text-[11px] font-mono text-slate-400">/ 99.5</span>
+        </div>
+
+        <div class="flex items-center gap-1 border-l border-slate-800 pl-2.5">
+          <button type="button" data-score="0" class="score-preset px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-yellow-400 text-slate-950 transition">Tumu (0+)</button>
+          <button type="button" data-score="50" class="score-preset px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">50+</button>
+          <button type="button" data-score="65" class="score-preset px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">65+</button>
+          <button type="button" data-score="75" class="score-preset px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">75+</button>
+          <button type="button" data-score="85" class="score-preset px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">85+</button>
+        </div>
+      </div>
+
+      <!-- Active Indicator Summary Strip -->
+      <div id="activeConfigSummary" class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-400"></div>
+    </div>
+
+    <!-- COLLAPSIBLE INDICATOR & SCORING SETTINGS PANEL -->
+    <div id="settingsDrawer" class="hidden max-w-[1680px] mx-auto mt-3 pt-3 border-t border-slate-800">
+      <div class="bg-[#0d121b] border border-slate-800 rounded-xl p-4 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800/80">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+              INDIKATOR VE PUANLAMA PARAMETRELERI (Pine Script v6 Birebir Ayarlar)
+            </h3>
+            <p class="text-[11px] text-slate-400 font-mono mt-0.5">
+              Degisiklikleri kaydettiginizde tum coinler yeni parametrelerle aninda yeniden analiz edilir.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="resetSettingsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono font-semibold transition">
+              VARSAYILANA SIFIRLA
+            </button>
+            <button id="applySettingsBtn" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-mono font-bold transition shadow-md shadow-emerald-500/10">
+              AYARLARI UYGULA VE TARA
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Group 1 -->
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-lg p-3.5 space-y-3">
+            <div class="text-xs font-bold text-yellow-400 font-mono uppercase tracking-wider border-b border-slate-800 pb-1.5">
+              1. Genel ve Zaman Ufku Ayarlari
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">Tahmin Ufku (Bar)</label>
+                <input id="cfg_horizonBars" type="number" min="1" max="30" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white focus:border-yellow-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">Getiri/Vol. Penceresi</label>
+                <input id="cfg_lookbackRetLen" type="number" min="5" max="100" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white focus:border-yellow-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">Ayni Yon Min. Mum</label>
+                <input id="cfg_minMumAralik" type="number" min="0" max="300" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white focus:border-yellow-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">Ters Sinyal Bekleme</label>
+                <input id="cfg_tersSinyalBekleme" type="number" min="0" max="100" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white focus:border-yellow-400 focus:outline-none" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-slate-400 text-[11px] mb-1">Sinyal Kontrol Penceresi (Son Kac Kapanmis Mum)</label>
+                <select id="cfg_signalLookbackBars" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white focus:border-yellow-400 focus:outline-none">
+                  <option value="1">Sadece Son 1 Kapanmis Mum</option>
+                  <option value="2">Son 2 Kapanmis Mum (Varsayilan)</option>
+                  <option value="3">Son 3 Kapanmis Mum</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Group 2 -->
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-lg p-3.5 space-y-3">
+            <div class="text-xs font-bold text-cyan-400 font-mono uppercase tracking-wider border-b border-slate-800 pb-1.5">
+              2. DI+ / DI-, RSI ve Hacim Filtreleri
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">DI Periyodu</label>
+                <input id="cfg_diLen" type="number" min="2" max="50" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">RSI Periyodu</label>
+                <input id="cfg_rsiLen" type="number" min="2" max="50" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-emerald-400 text-[11px] mb-1">LONG Maks. RSI Esigi</label>
+                <input id="cfg_rsiMaxLong" type="number" min="50" max="95" step="0.5" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-emerald-300 focus:border-emerald-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-rose-400 text-[11px] mb-1">SHORT Min. RSI Esigi</label>
+                <input id="cfg_rsiMinShort" type="number" min="5" max="50" step="0.5" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-rose-300 focus:border-rose-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">Ort. Hacim Penceresi</label>
+                <input id="cfg_volAvgLen" type="number" min="5" max="100" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-amber-300 text-[11px] mb-1">Ani Hacim Carpani (x)</label>
+                <input id="cfg_volSpikeMult" type="number" min="1.1" max="10" step="0.1" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-amber-300 focus:border-amber-400 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Group 3 -->
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-lg p-3.5 space-y-3">
+            <div class="text-xs font-bold text-emerald-400 font-mono uppercase tracking-wider border-b border-slate-800 pb-1.5">
+              3. Izgara ve Puanlama Agirlik Ayarlari
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">Izgara Penceresi (Mum)</label>
+                <input id="cfg_gridLookback" type="number" min="20" max="500" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white focus:border-emerald-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-yellow-400 text-[11px] mb-1">Min. Puan Filtresi</label>
+                <input id="cfg_minScore" type="number" min="0" max="99.5" step="0.5" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-yellow-400 font-bold focus:border-yellow-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">DI Kesisim Bonusu</label>
+                <input id="cfg_diBonus" type="number" min="0" max="40" step="1" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white focus:border-emerald-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">Hacim Patlama Bonusu</label>
+                <input id="cfg_volBonus" type="number" min="0" max="40" step="1" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white focus:border-emerald-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">Yon Puan Carpani</label>
+                <input id="cfg_dirMult" type="number" min="500" max="6000" step="100" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white focus:border-emerald-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">ADX Puan Carpani</label>
+                <input id="cfg_adxMult" type="number" min="0.1" max="2.0" step="0.1" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white focus:border-emerald-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-cyan-400 text-[11px] mb-1">Min. ADX Trend Gucu</label>
+                <input id="cfg_minAdx" type="number" min="0" max="50" step="1" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-cyan-300 focus:border-cyan-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-emerald-400 text-[11px] mb-1">EMA 21/50 Trend Filtresi</label>
+                <select id="cfg_useTrendFilter" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-emerald-300 focus:border-emerald-400 focus:outline-none">
+                  <option value="true">ACIK (Yuksek Basari)</option>
+                  <option value="false">KAPALI</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="progressContainer" class="max-w-[1680px] mx-auto mt-2.5 hidden">
+      <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1">
+        <span id="progressStatus">Borsa sembol listeleri cekiliyor...</span>
+        <span id="progressCount" class="text-yellow-400 font-semibold">0 / 0</span>
+      </div>
+      <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-yellow-400 via-amber-400 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- KPI SUMMARY CARDS -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="bg-terminal-card border border-terminal-border rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Taranan Marjin Coin</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpiScanned" class="text-xl font-bold font-mono text-white tabular-nums">0</span>
+          <span id="kpiExchangeBreakdown" class="text-[10px] font-mono text-slate-500">B: 0 | Y: 0</span>
+        </div>
+      </div>
+
+      <div class="bg-terminal-card border border-terminal-border rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Aktif Sinyal (Filtreli)</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpiSignals" class="text-xl font-bold font-mono text-yellow-400 tabular-nums">0</span>
+          <span id="kpiRawSignals" class="text-[10px] font-mono text-slate-500">Toplam: 0</span>
+        </div>
+      </div>
+
+      <div class="bg-terminal-card border border-terminal-border rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">LONG / SHORT Dagilimi</div>
+        <div class="mt-1 flex items-center gap-2 font-mono text-lg font-bold tabular-nums">
+          <span id="kpiLong" class="text-emerald-400">0</span>
+          <span class="text-slate-600">/</span>
+          <span id="kpiShort" class="text-rose-400">0</span>
+        </div>
+      </div>
+
+      <div class="bg-terminal-card border border-terminal-border rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">En Yuksek Sinyal Puani</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpiTopScore" class="text-xl font-bold font-mono text-cyan-400 tabular-nums">-</span>
+          <span id="kpiTopCoin" class="text-[11px] font-mono font-semibold text-slate-300 truncate max-w-[90px]">-</span>
+        </div>
+      </div>
+
+      <div class="bg-terminal-card border border-emerald-500/30 rounded-xl p-3.5 bg-gradient-to-br from-emerald-950/20 to-terminal-card">
+        <div class="text-[11px] font-mono text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+          <span>BASARI LISTESI (TP)</span>
+        </div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpiTpCount" class="text-xl font-bold font-mono text-emerald-400 tabular-nums">0</span>
+          <span class="text-[10px] font-mono text-emerald-500/80">H1 / H2 Ulasan</span>
+        </div>
+      </div>
+
+      <div class="bg-terminal-card border border-terminal-border rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Son Guncelleme</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpiLastUpdate" class="text-base font-bold font-mono text-slate-200 tabular-nums">--:--:--</span>
+          <span id="kpiActiveTf" class="text-[10px] font-mono font-bold text-yellow-400 bg-yellow-400/10 px-1.5 py-0.5 rounded">15m</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN SPLIT LAYOUT: ACTIVE SIGNALS (LEFT) & BASARI LISTESI (RIGHT) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- ACTIVE SIGNALS TABLE (8 COLS) -->
+      <section class="xl:col-span-8 bg-terminal-card border border-terminal-border rounded-xl overflow-hidden shadow-xl">
+        <div class="px-4 py-3.5 bg-terminal-panel/80 border-b border-terminal-border flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+            <h2 class="text-sm font-bold text-white tracking-wide">
+              AKTIF SINYALLER <span id="tableSubtitle" class="text-slate-400 font-normal font-mono text-xs">(Son 2 Mum | Yuksek Puana Gore Sirali)</span>
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="searchInput" type="text" placeholder="Coin ara (orn: BTC, SOL, PEPE)..." class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1 text-xs font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-yellow-400/60 w-44 sm:w-56" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800/90 text-[11px] font-mono uppercase text-slate-400 bg-slate-950/40">
+                <th class="py-2.5 px-3">#</th>
+                <th class="py-2.5 px-3">Borsa / Coin</th>
+                <th class="py-2.5 px-3">Yon</th>
+                <th class="py-2.5 px-3">Puan</th>
+                <th class="py-2.5 px-3">Mum</th>
+                <th class="py-2.5 px-3 text-right">Giris / Anlik</th>
+                <th class="py-2.5 px-3 text-right">Hedef 1 (H1)</th>
+                <th class="py-2.5 px-3 text-right">Hedef 2 (H2)</th>
+                <th class="py-2.5 px-3 text-right">Stop (SL)</th>
+                <th class="py-2.5 px-3 text-center">RSI / Hacim</th>
+                <th class="py-2.5 px-3">Tetik Sebebi</th>
+              </tr>
+            </thead>
+            <tbody id="signalsTableBody" class="divide-y divide-slate-800/50 text-xs font-mono">
+              <tr>
+                <td colspan="11" class="py-12 text-center text-slate-500">
+                  Tarama baslatiliyor, Binance ve Bybit marjin pariteleri analiz ediliyor...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BASARI LISTESI / TP ACHIEVED (4 COLS) -->
+      <section class="xl:col-span-4 bg-terminal-card border border-emerald-500/30 rounded-xl overflow-hidden shadow-xl">
+        <div class="px-4 py-3.5 bg-gradient-to-r from-emerald-950/50 to-terminal-panel border-b border-emerald-500/20 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <h2 class="text-sm font-bold text-emerald-400 tracking-wide">
+              BASARI LISTESI <span class="text-xs font-mono text-emerald-300/70">(TP Olanlar)</span>
+            </h2>
+          </div>
+
+          <button id="clearHistoryBtn" type="button" class="text-[11px] font-mono text-slate-400 hover:text-rose-400 transition px-2 py-0.5 rounded border border-slate-800 hover:border-rose-500/30">
+            Temizle
+          </button>
+        </div>
+
+        <div class="p-3 bg-slate-950/30 border-b border-slate-800/60 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5 font-mono">
+          <span>Hedef 1 (H1) veya Hedef 2 (H2) ulasan sinyaller</span>
+          <span id="tpBadgeCount" class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-bold">0 / 0 Basari (%0.0)</span>
+        </div>
+
+        <div id="successListContainer" class="max-h-[680px] overflow-y-auto divide-y divide-slate-800/60">
+          <div class="py-12 px-4 text-center text-xs font-mono text-slate-500">
+            Henuz TP hedefine ulasan sinyal kaydedilmedi. Sinyaller canli takip ediliyor...
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT & PERSISTENT CONFIGURATION
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      timeframe: '15m',
+      horizonBars: 5,
+      lookbackRetLen: 20,
+      minMumAralik: 12,
+      tersSinyalBekleme: 5,
+      signalLookbackBars: 2,
+      diLen: 14,
+      rsiLen: 14,
+      rsiMaxLong: 72.0,
+      rsiMinShort: 32.0,
+      volAvgLen: 20,
+      volSpikeMult: 2.2,
+      gridLookback: 60,
+      minScore: 65,
+      diBonus: 10.0,
+      volBonus: 10.0,
+      dirMult: 2800.0,
+      adxMult: 0.6,
+      emaFastLen: 21,
+      emaSlowLen: 50,
+      minAdx: 20.0,
+      minBodyRatio: 0.45,
+      useTrendFilter: true
+    };
+
+    const TF_MAP = {
+      '1m':  { binance: '1m',  bybit: '1',   okx: '1m',  label: '1 Dakika' },
+      '3m':  { binance: '3m',  bybit: '3',   okx: '3m',  label: '3 Dakika' },
+      '5m':  { binance: '5m',  bybit: '5',   okx: '5m',  label: '5 Dakika' },
+      '15m': { binance: '15m', bybit: '15',  okx: '15m', label: '15 Dakika' },
+      '30m': { binance: '30m', bybit: '30',  okx: '30m', label: '30 Dakika' },
+      '1h':  { binance: '1h',  bybit: '60',  okx: '1H',  label: '1 Saat' },
+      '2h':  { binance: '2h',  bybit: '120', okx: '2H',  label: '2 Saat' },
+      '4h':  { binance: '4h',  bybit: '240', okx: '4H',  label: '4 Saat' },
+      '1d':  { binance: '1d',  bybit: 'D',   okx: '1D',  label: '1 Gun' }
+    };
+
+    const STORAGE_KEY_CONFIG  = 'mt_sihirli_cizgiler_cfg_v4';
+    const STORAGE_KEY_TRACKED = 'mt_sihirli_cizgiler_tracked_v4';
+    const STORAGE_KEY_SUCCESS = 'mt_sihirli_cizgiler_success_v4';
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_CONFIG) || '{}');
+        return { ...DEFAULT_CONFIG, ...saved };
+      } catch {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    let CONFIG = loadConfig();
+
+    function saveConfig() {
+      localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(CONFIG));
+      renderConfigSummary();
+    }
+
+    const STORAGE_KEY_STATS = 'mt_sihirli_cizgiler_stats_v4';
+    const STORAGE_KEY_RESOLVED = 'mt_sihirli_cizgiler_resolved_v4';
+    const STATE = {
+      allSignals: [],
+      trackedSignals: JSON.parse(localStorage.getItem(STORAGE_KEY_TRACKED) || '{}'),
+      successList: JSON.parse(localStorage.getItem(STORAGE_KEY_SUCCESS) || '[]'),
+      stats: JSON.parse(localStorage.getItem(STORAGE_KEY_STATS) || '{"slCount":0}'),
+      resolvedIds: JSON.parse(localStorage.getItem(STORAGE_KEY_RESOLVED) || '[]'),
+      exchangeFilter: 'ALL',
+      dirFilter: 'ALL',
+      searchQuery: '',
+      isScanning: false,
+      autoRefresh: true,
+      countdown: 60,
+      scannedCounts: { binance: 0, bybit: 0 },
+      preferredTransport: 'DIRECT'
+    };
+
+    function savePersistence() {
+      localStorage.setItem(STORAGE_KEY_TRACKED, JSON.stringify(STATE.trackedSignals));
+      localStorage.setItem(STORAGE_KEY_SUCCESS, JSON.stringify(STATE.successList));
+      localStorage.setItem(STORAGE_KEY_STATS, JSON.stringify(STATE.stats));
+      localStorage.setItem(STORAGE_KEY_RESOLVED, JSON.stringify(STATE.resolvedIds.slice(-1000)));
+    }
+
+    // =========================================================================
+    // 2. MULTI-ROUTE FAULT-TOLERANT NETWORK ENGINE (ZERO CONNECTION ERROR)
+    // =========================================================================
+    const BINANCE_DOMAINS = [
+      'https://fapi.binance.com',
+      'https://fapi1.binance.com',
+      'https://fapi2.binance.com',
+      'https://fapi3.binance.com',
+      'https://fapi4.binance.com'
+    ];
+
+    const BYBIT_DOMAINS = [
+      'https://api.bybit.com',
+      'https://api.bytick.com'
+    ];
+
+    const CORS_PROXIES = [
+      (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+      (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+      (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+      (u) => `https://thingproxy.freeboard.io/fetch/${u}`
+    ];
+
+    // Core high-liquidity perpetual pairs fallback if symbol directory endpoints are blocked
+    const FALLBACK_SYMBOLS = [
+      'BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','DOGEUSDT','ADAUSDT','AVAXUSDT',
+      'LINKUSDT','DOTUSDT','TRXUSDT','MATICUSDT','SHIBUSDT','LTCUSDT','BCHUSDT','ATOMUSDT',
+      'UNIUSDT','ETCUSDT','XLMUSDT','NEARUSDT','APTUSDT','FILUSDT','ARBUSDT','OPUSDT',
+      'INJUSDT','RNDRUSDT','SUIUSDT','SEIUSDT','TIAUSDT','PEPEUSDT','WIFUSDT','FLOKIUSDT',
+      'BONKUSDT','ORDIUSDT','1000SATSUSDT','FETUSDT','AGIXUSDT','GALAUSDT','SANDUSDT','MANAUSDT',
+      'AAVEUSDT','MKRUSDT','SNXUSDT','CRVUSDT','LDOUSDT','COMPUSDT','RUNEUSDT','EGLDUSDT',
+      'FTMUSDT','ALGOUSDT','VETUSDT','ICPUSDT','HBARUSDT','QNTUSDT','GRTUSDT','STXUSDT',
+      'IMXUSDT','MINAUSDT','FLOWUSDT','THETAUSDT','AXSUSDT','CHZUSDT','ENJUSDT','ZILUSDT',
+      'BATUSDT','ZRXUSDT','1INCHUSDT','SUSHIUSDT','YFIUSDT','BALUSDT','KSMUSDT','WAVESUSDT',
+      'ZILUSDT','ONTUSDT','ICXUSDT','IOTAUSDT','NEOUSDT','QTUMUSDT','OMGUSDT','ZECUSDT',
+      'DASHUSDT','XMRUSDT','EOSUSDT','XTZUSDT','KAVAUSDT','BANDUSDT','RSRUSDT','OCEANUSDT',
+      'TRBUSDT','STORJUSDT','BLZUSDT','ANKRUSDT','CELRUSDT','COTIUSDT','DENTUSDT','HOTUSDT',
+      'STMXUSDT','KEYUSDT','WINUSDT','BTTUSDT','SUNUSDT','JSTUSDT','TWTUSDT','SFPUSDT',
+      'C98USDT','MASKUSDT','DYDXUSDT','ENSUSDT','PEOPLEUSDT','JASMYUSDT','APEUSDT','GMTUSDT',
+      'GSTUSDT','OPUSDT','LUNA2USDT','USTCUSDT','MAGICUSDT','GMXUSDT','HIGHUSDT','HOOKUSDT',
+      'SSVUSDT','LQTYUSDT','IDUSDT','JOEUSDT','EDUUSDT','MAVUSDT','PENDLEUSDT','ARKMUSDT',
+      'WLDUSDT','CYBERUSDT','MEMEUSDT','PYTHUSDT','JTOUSDT','ACEUSDT','NFPUSDT','AIUSDT',
+      'XAIUSDT','MANTAUSDT','ALTUSDT','JUPUSDT','PYTHUSDT','PIXELUSDT','STRKUSDT','PORTALUSDT',
+      'AXLUSDT','METISUSDT','AEVOUSDT','ETHFIUSDT','BOMEUSDT','ENAUSDT','WUSDT','TNSRUSDT',
+      'SAGAUSDT','TAOUSDT','OMNIUSDT','REZUSDT','BBUSDT','NOTUSDT','IOUSDT','ZKUSDT',
+      'LISTAUSDT','ZROUSDT','RENDERUSDT','TONUSDT','DOGSUSDT','POLUSDT','NEIROUSDT','TURBOUSDT',
+      '1MBABYDOGEUSDT','CATIUSDT','HMSTRUSDT','EIGENUSDT','SCRUSDT','GOATUSDT','MOODENGUSDT',
+      'ACTUSDT','PNUTUSDT','CHILLGUYUSDT','VIRTUALUSDT','PENGUUSDT','USUALUSDT','MOVEUSDT'
+    ];
+
+    let activeBinanceBase = BINANCE_DOMAINS[0];
+    let activeBybitBase = BYBIT_DOMAINS[0];
+
+    function setConnBadge(mode, text) {
+      const badge = document.getElementById('connStatusBadge');
+      const label = document.getElementById('connStatusText');
+      if (!badge || !label) return;
+      label.textContent = text;
+      if (mode === 'OK') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+      } else if (mode === 'TUNNEL') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30';
+      }
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = 6500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, {
+          signal: controller.signal,
+          cache: 'no-store',
+          credentials: 'omit'
+        });
+        clearTimeout(timer);
+        return res;
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    async function fetchJsonMultiRoute(targetUrl) {
+      // Route 1: Direct browser request if preferred transport is DIRECT
+      if (STATE.preferredTransport === 'DIRECT') {
+        try {
+          const res = await fetchWithTimeout(targetUrl, 5500);
+          if (res.ok) {
+            const json = await res.json();
+            if (json) return json;
+          }
+        } catch (_) {
+          STATE.preferredTransport = 'PROXY';
+        }
+      }
+
+      // Route 2: Try CORS tunnels in parallel/fallback race
+      for (let i = 0; i < CORS_PROXIES.length; i++) {
+        const proxyUrl = CORS_PROXIES[i](targetUrl);
+        try {
+          const pRes = await fetchWithTimeout(proxyUrl, 7500);
+          if (!pRes.ok) continue;
+          const text = await pRes.text();
+          if (!text) continue;
+          const parsed = JSON.parse(text);
+          // Unwrap allorigins wrapper if returned
+          if (parsed && typeof parsed.contents === 'string') {
+            return JSON.parse(parsed.contents);
+          }
+          if (parsed) return parsed;
+        } catch (_) {
+          // Try next proxy
+        }
+      }
+
+      // Route 3: Final direct retry in case proxy was transiently busy
+      try {
+        const res = await fetchWithTimeout(targetUrl, 6000);
+        if (res.ok) {
+          STATE.preferredTransport = 'DIRECT';
+          return await res.json();
+        }
+      } catch (_) {}
+
+      return null;
+    }
+
+    async function resolveWorkingBinanceDomain() {
+      for (const domain of BINANCE_DOMAINS) {
+        const data = await fetchJsonMultiRoute(`${domain}/fapi/v1/time`);
+        if (data && data.serverTime) {
+          activeBinanceBase = domain;
+          return true;
+        }
+      }
+      return false;
+    }
+
+    async function resolveWorkingBybitDomain() {
+      for (const domain of BYBIT_DOMAINS) {
+        const data = await fetchJsonMultiRoute(`${domain}/v5/market/time`);
+        if (data && (data.retCode === 0 || data.time)) {
+          activeBybitBase = domain;
+          return true;
+        }
+      }
+      return false;
+    }
+
+    async function fetchBinanceSymbols() {
+      await resolveWorkingBinanceDomain();
+      const data = await fetchJsonMultiRoute(`${activeBinanceBase}/fapi/v1/exchangeInfo`);
+      if (data && Array.isArray(data.symbols)) {
+        const list = data.symbols
+          .filter(s => s.contractType === 'PERPETUAL' && s.quoteAsset === 'USDT' && s.status === 'TRADING')
+          .map(s => s.symbol);
+        if (list.length > 0) return list;
+      }
+      // Fallback via 24hr ticker endpoint
+      const tickers = await fetchJsonMultiRoute(`${activeBinanceBase}/fapi/v1/ticker/price`);
+      if (Array.isArray(tickers) && tickers.length > 0) {
+        return tickers
+          .filter(t => t.symbol && t.symbol.endsWith('USDT') && !t.symbol.includes('_'))
+          .map(t => t.symbol);
+      }
+      return [...new Set(FALLBACK_SYMBOLS)];
+    }
+
+    async function fetchBinanceKlines(symbol) {
+      const interval = TF_MAP[CONFIG.timeframe]?.binance || '15m';
+      const limit = Math.max(130, CONFIG.gridLookback + 40);
+      const url = `${activeBinanceBase}/fapi/v1/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`;
+      const raw = await fetchJsonMultiRoute(url);
+      if (!Array.isArray(raw) || raw.length === 0) return null;
+      return raw.map(r => ({
+        time: Number(r[0]),
+        open: parseFloat(r[1]),
+        high: parseFloat(r[2]),
+        low: parseFloat(r[3]),
+        close: parseFloat(r[4]),
+        volume: parseFloat(r[5])
+      }));
+    }
+
+    async function fetchBybitSymbols() {
+      await resolveWorkingBybitDomain();
+      const data = await fetchJsonMultiRoute(`${activeBybitBase}/v5/market/instruments-info?category=linear&limit=1000`);
+      const list = data?.result?.list || [];
+      if (Array.isArray(list) && list.length > 0) {
+        const syms = list
+          .filter(s => s.quoteCoin === 'USDT' && s.status === 'Trading' && s.contractType === 'LinearPerpetual')
+          .map(s => s.symbol);
+        if (syms.length > 0) return syms;
+      }
+      const tickers = await fetchJsonMultiRoute(`${activeBybitBase}/v5/market/tickers?category=linear`);
+      const tList = tickers?.result?.list || [];
+      if (Array.isArray(tList) && tList.length > 0) {
+        return tList
+          .filter(t => t.symbol && t.symbol.endsWith('USDT') && !t.symbol.includes('-'))
+          .map(t => t.symbol);
+      }
+      return [...new Set(FALLBACK_SYMBOLS)];
+    }
+
+    async function fetchBybitKlines(symbol) {
+      const interval = TF_MAP[CONFIG.timeframe]?.bybit || '15';
+      const limit = Math.max(130, CONFIG.gridLookback + 40);
+      const url = `${activeBybitBase}/v5/market/kline?category=linear&symbol=${symbol}&interval=${interval}&limit=${limit}`;
+      const data = await fetchJsonMultiRoute(url);
+      const list = data?.result?.list || [];
+      if (!Array.isArray(list) || list.length === 0) return null;
+      return [...list].reverse().map(r => ({
+        time: Number(r[0]),
+        open: parseFloat(r[1]),
+        high: parseFloat(r[2]),
+        low: parseFloat(r[3]),
+        close: parseFloat(r[4]),
+        volume: parseFloat(r[5])
+      }));
+    }
+
+    async function fetchLiveTickers() {
+      const priceMap = { BINANCE: {}, BYBIT: {} };
+      const [bData, yData] = await Promise.all([
+        fetchJsonMultiRoute(`${activeBinanceBase}/fapi/v1/ticker/price`),
+        fetchJsonMultiRoute(`${activeBybitBase}/v5/market/tickers?category=linear`)
+      ]);
+
+      if (Array.isArray(bData)) {
+        bData.forEach(item => {
+          if (item?.symbol && item?.price) priceMap.BINANCE[item.symbol] = parseFloat(item.price);
+        });
+      }
+      if (Array.isArray(yData?.result?.list)) {
+        yData.result.list.forEach(item => {
+          if (item?.symbol && item?.lastPrice) priceMap.BYBIT[item.symbol] = parseFloat(item.lastPrice);
+        });
+      }
+      return priceMap;
+    }
+
+    // =========================================================================
+    // 3. PINE SCRIPT v6 INDICATOR ENGINE (EXACT MATH PORT WITH DYNAMIC CONFIG)
+    // =========================================================================
+    function formatPrice(val) {
+      if (val === null || val === undefined || isNaN(val)) return '-';
+      if (val >= 1000) return val.toFixed(2);
+      if (val >= 10) return val.toFixed(3);
+      if (val >= 1) return val.toFixed(4);
+      if (val >= 0.01) return val.toFixed(5);
+      return val.toFixed(7);
+    }
+
+    function calcRMA(src, length) {
+      const rma = new Array(src.length).fill(NaN);
+      let sum = 0;
+      let count = 0;
+      for (let i = 0; i < src.length; i++) {
+        const v = src[i];
+        if (isNaN(v)) continue;
+        if (count < length) {
+          sum += v;
+          count++;
+          if (count === length) {
+            rma[i] = sum / length;
+          }
+        } else {
+          rma[i] = (rma[i - 1] * (length - 1) + v) / length;
+        }
+      }
+      return rma;
+    }
+
+    function calcDMI(highs, lows, closes, diLen) {
+      const len = closes.length;
+      const tr = new Array(len).fill(NaN);
+      const plusDM = new Array(len).fill(NaN);
+      const minusDM = new Array(len).fill(NaN);
+
+      for (let i = 1; i < len; i++) {
+        const upMove = highs[i] - highs[i - 1];
+        const downMove = lows[i - 1] - lows[i];
+        plusDM[i] = (upMove > downMove && upMove > 0) ? upMove : 0;
+        minusDM[i] = (downMove > upMove && downMove > 0) ? downMove : 0;
+        tr[i] = Math.max(
+          highs[i] - lows[i],
+          Math.abs(highs[i] - closes[i - 1]),
+          Math.abs(lows[i] - closes[i - 1])
+        );
+      }
+
+      const trRma = calcRMA(tr, diLen);
+      const plusRma = calcRMA(plusDM, diLen);
+      const minusRma = calcRMA(minusDM, diLen);
+
+      const plusDI = new Array(len).fill(NaN);
+      const minusDI = new Array(len).fill(NaN);
+      const dx = new Array(len).fill(NaN);
+
+      for (let i = 0; i < len; i++) {
+        if (!isNaN(trRma[i]) && trRma[i] > 0) {
+          plusDI[i] = (100 * plusRma[i]) / trRma[i];
+          minusDI[i] = (100 * minusRma[i]) / trRma[i];
+          const sumDI = plusDI[i] + minusDI[i];
+          dx[i] = sumDI > 0 ? (100 * Math.abs(plusDI[i] - minusDI[i])) / sumDI : 0;
+        }
+      }
+
+      const adx = calcRMA(dx, diLen);
+      return { plusDI, minusDI, adx };
+    }
+
+    function calcRSI(closes, rsiLen) {
+      const len = closes.length;
+      const gains = new Array(len).fill(NaN);
+      const losses = new Array(len).fill(NaN);
+
+      for (let i = 1; i < len; i++) {
+        const chg = closes[i] - closes[i - 1];
+        gains[i] = chg > 0 ? chg : 0;
+        losses[i] = chg < 0 ? -chg : 0;
+      }
+
+      const avgGain = calcRMA(gains, rsiLen);
+      const avgLoss = calcRMA(losses, rsiLen);
+      const rsi = new Array(len).fill(NaN);
+
+      for (let i = 0; i < len; i++) {
+        if (!isNaN(avgGain[i]) && !isNaN(avgLoss[i])) {
+          if (avgLoss[i] === 0) {
+            rsi[i] = 100;
+          } else {
+            const rs = avgGain[i] / avgLoss[i];
+            rsi[i] = 100 - (100 / (1 + rs));
+          }
+        }
+      }
+      return rsi;
+    }
+
+    function calcEMA(src, length) {
+      const ema = new Array(src.length).fill(NaN);
+      const k = 2 / (length + 1);
+      let sum = 0;
+      let count = 0;
+      for (let i = 0; i < src.length; i++) {
+        const v = src[i];
+        if (isNaN(v)) continue;
+        if (count < length) {
+          sum += v;
+          count++;
+          if (count === length) ema[i] = sum / length;
+        } else {
+          ema[i] = v * k + ema[i - 1] * (1 - k);
+        }
+      }
+      return ema;
+    }
+
+    function calcATR(highs, lows, closes, length) {
+      const len = closes.length;
+      const tr = new Array(len).fill(NaN);
+      for (let i = 1; i < len; i++) {
+        tr[i] = Math.max(
+          highs[i] - lows[i],
+          Math.abs(highs[i] - closes[i - 1]),
+          Math.abs(lows[i] - closes[i - 1])
+        );
+      }
+      return calcRMA(tr, length);
+    }
+
+    function evaluateIndicator(exchange, symbol, klines) {
+      const closedBars = klines.slice(0, -1);
+      const minRequired = Math.max(CONFIG.gridLookback, CONFIG.lookbackRetLen, CONFIG.diLen * 2, CONFIG.volAvgLen) + 10;
+      if (closedBars.length < minRequired) return null;
+
+      const n = closedBars.length;
+      const opens = closedBars.map(k => k.open);
+      const highs = closedBars.map(k => k.high);
+      const lows = closedBars.map(k => k.low);
+      const closes = closedBars.map(k => k.close);
+      const volumes = closedBars.map(k => k.volume);
+      const times = closedBars.map(k => k.time);
+
+      const { plusDI, minusDI, adx } = calcDMI(highs, lows, closes, CONFIG.diLen);
+      const rsiArr = calcRSI(closes, CONFIG.rsiLen);
+      const emaFast = calcEMA(closes, CONFIG.emaFastLen || 21);
+      const emaSlow = calcEMA(closes, CONFIG.emaSlowLen || 50);
+      const atrArr = calcATR(highs, lows, closes, 14);
+
+      const logRet = new Array(n).fill(NaN);
+      for (let i = 1; i < n; i++) {
+        if (closes[i - 1] > 0) {
+          logRet[i] = Math.log(closes[i] / closes[i - 1]);
+        }
+      }
+
+      let lastLongBar = null;
+      let lastShortBar = null;
+      let aktifYon = 0;
+      const detectedSignals = [];
+
+      const startIdx = Math.max(CONFIG.gridLookback, CONFIG.lookbackRetLen, CONFIG.volAvgLen + 1, CONFIG.diLen * 2, (CONFIG.emaSlowLen || 50) + 2);
+
+      for (let i = startIdx; i < n; i++) {
+        let sumRet = 0;
+        for (let j = i - CONFIG.lookbackRetLen + 1; j <= i; j++) sumRet += logRet[j];
+        const meanLogRet = sumRet / CONFIG.lookbackRetLen;
+
+        let sqDiff = 0;
+        for (let j = i - CONFIG.lookbackRetLen + 1; j <= i; j++) {
+          const d = logRet[j] - meanLogRet;
+          sqDiff += d * d;
+        }
+        const stdLogRet = Math.sqrt(sqDiff / CONFIG.lookbackRetLen);
+
+        const momWindow = Math.max(3, CONFIG.horizonBars);
+        let momLogRet = 0;
+        for (let j = i - momWindow + 1; j <= i; j++) momLogRet += logRet[j];
+
+        let sumVol = 0;
+        for (let j = i - CONFIG.volAvgLen; j <= i - 1; j++) sumVol += volumes[j];
+        const avgVol = sumVol / CONFIG.volAvgLen;
+        const volRatio = avgVol > 0 ? (volumes[i] / avgVol) : 1.0;
+        const isVolSpike = volRatio >= CONFIG.volSpikeMult;
+        const volSpikeUp = isVolSpike && closes[i] >= opens[i];
+        const volSpikeDown = isVolSpike && closes[i] < opens[i];
+
+        const plusCrossUp = plusDI[i] > minusDI[i] && plusDI[i - 1] <= minusDI[i - 1];
+        const minusCrossUp = minusDI[i] > plusDI[i] && minusDI[i - 1] <= plusDI[i - 1];
+
+        let projLogRet = meanLogRet * CONFIG.horizonBars + momLogRet * 0.25;
+        let bonusPuan = 0.0;
+        let anaSebep = "";
+
+        if (plusCrossUp) {
+          projLogRet = Math.abs(projLogRet) + 0.002;
+          bonusPuan += CONFIG.diBonus;
+          anaSebep = "DI+ DI- Yukari Kesti";
+        } else if (minusCrossUp) {
+          projLogRet = -(Math.abs(projLogRet) + 0.002);
+          bonusPuan += CONFIG.diBonus;
+          anaSebep = "DI- DI+ Yukari Kesti";
+        }
+
+        if (volSpikeUp) {
+          projLogRet = Math.abs(projLogRet) + 0.0015;
+          bonusPuan += CONFIG.volBonus;
+          anaSebep = anaSebep !== "" ? `${anaSebep} + Hacim (${volRatio.toFixed(1)}x)` : `Ani Alis Hacmi (${volRatio.toFixed(1)}x)`;
+        } else if (volSpikeDown) {
+          projLogRet = -(Math.abs(projLogRet) + 0.0015);
+          bonusPuan += CONFIG.volBonus;
+          anaSebep = anaSebep !== "" ? `${anaSebep} + Hacim (${volRatio.toFixed(1)}x)` : `Ani Satis Hacmi (${volRatio.toFixed(1)}x)`;
+        }
+
+        const adayYon = projLogRet >= 0 ? 1 : -1;
+        const rsiVal = rsiArr[i];
+        const adxVal = adx[i] || 0;
+        const atrVal = atrArr[i] || (closes[i] * 0.006);
+
+        // High-Win-Rate Multi-Confirmation Filters:
+        // 1) RSI Momentum Zone (avoid weak/exhausted entries)
+        const canLong = rsiVal >= 48.0 && rsiVal <= CONFIG.rsiMaxLong;
+        const canShort = rsiVal <= 52.0 && rsiVal >= CONFIG.rsiMinShort;
+
+        // 2) ADX Trend Strength Filter (avoid choppy sideways fakeouts)
+        const adxStrong = adxVal >= (CONFIG.minAdx || 20.0);
+
+        // 3) EMA Trend Alignment Filter (trade WITH dominant trend + EMA21 momentum)
+        const trendLongOk = !CONFIG.useTrendFilter || (closes[i] > emaFast[i] && emaFast[i] >= emaSlow[i] * 0.998);
+        const trendShortOk = !CONFIG.useTrendFilter || (closes[i] < emaFast[i] && emaFast[i] <= emaSlow[i] * 1.002);
+
+        // 4) Strong Candle Body & Close Conviction (reject long rejection wicks / dojis)
+        const candleRange = Math.max(highs[i] - lows[i], 1e-12);
+        const candleBody = Math.abs(closes[i] - opens[i]);
+        const bodyRatio = candleBody / candleRange;
+        const closePos = (closes[i] - lows[i]) / candleRange; // near 1.0 for strong bull, near 0.0 for strong bear
+        const strongBullCandle = closes[i] > opens[i] && bodyRatio >= (CONFIG.minBodyRatio || 0.45) && closePos >= 0.65;
+        const strongBearCandle = closes[i] < opens[i] && bodyRatio >= (CONFIG.minBodyRatio || 0.45) && closePos <= 0.35;
+
+        // Trend & Conviction Bonus
+        if ((adayYon === 1 && trendLongOk && strongBullCandle) || (adayYon === -1 && trendShortOk && strongBearCandle)) {
+          bonusPuan += 6.0;
+        }
+
+        const scaleF = Math.sqrt(5.0 / Math.max(1.0, CONFIG.horizonBars));
+        const dirPuan = Math.min(45.0, Math.abs(projLogRet) * CONFIG.dirMult * scaleF);
+        const volPuan = Math.min(20.0, (isNaN(stdLogRet) ? 0.0 : stdLogRet) * 1900.0 * scaleF);
+        const adxPuan = Math.min(22.0, adxVal * CONFIG.adxMult);
+        const toplamPuan = Math.max(1.0, Math.min(99.5, dirPuan + volPuan + adxPuan + bonusPuan));
+
+        let gridHiVal = -Infinity;
+        let gridLoVal = Infinity;
+        for (let j = i - CONFIG.gridLookback + 1; j <= i; j++) {
+          if (highs[j] > gridHiVal) gridHiVal = highs[j];
+          if (lows[j] < gridLoVal) gridLoVal = lows[j];
+        }
+        const gridSpan = Math.max(gridHiVal - gridLoVal, closes[i] * 0.0005);
+        const gridStep = gridSpan / 5.0;
+
+        const gLvl1 = gridHiVal;
+        const gLvl2 = gridLoVal + gridStep * 4.0;
+        const gLvl3 = gridLoVal + gridStep * 3.0;
+        const gLvl4 = gridLoVal + gridStep * 2.0;
+        const gLvl5 = gridLoVal + gridStep * 1.0;
+        const gLvl6 = gridLoVal;
+
+        const longAralikOk = lastLongBar === null || (i - lastLongBar >= CONFIG.minMumAralik);
+        const shortAralikOk = lastShortBar === null || (i - lastShortBar >= CONFIG.minMumAralik);
+        const longTersOk = lastShortBar === null || (i - lastShortBar >= CONFIG.tersSinyalBekleme);
+        const shortTersOk = lastLongBar === null || (i - lastLongBar >= CONFIG.tersSinyalBekleme);
+
+        const tetikLong = adayYon === 1 && canLong && adxStrong && trendLongOk && strongBullCandle && (plusCrossUp || volSpikeUp) && longAralikOk && longTersOk && aktifYon !== 1;
+        const tetikShort = adayYon === -1 && canShort && adxStrong && trendShortOk && strongBearCandle && (minusCrossUp || volSpikeDown) && shortAralikOk && shortTersOk && aktifYon !== -1;
+
+        if (tetikLong || tetikShort) {
+          const c = closes[i];
+          let hedefH1, hedefH2, stopSL;
+
+          if (tetikLong) {
+            lastLongBar = i;
+            aktifYon = 1;
+            const rawH1 = c < gLvl5 ? gLvl5 : c < gLvl4 ? gLvl4 : c < gLvl3 ? gLvl3 : c < gLvl2 ? gLvl2 : c < gLvl1 ? gLvl1 : c + atrVal * 1.2;
+            // Ensure realistic achievable H1 (min 0.65x ATR, max 1.6x ATR) so targets hit reliably before reversal
+            hedefH1 = Math.max(c + atrVal * 0.65, Math.min(rawH1, c + atrVal * 1.6));
+            hedefH2 = Math.max(hedefH1 + atrVal * 0.65, c + atrVal * 2.4);
+            // Protect SL below recent swing low / 1.5x ATR so normal noise doesn't stop out good trades
+            const rawSL = c > gLvl2 ? gLvl2 : c > gLvl3 ? gLvl3 : c > gLvl4 ? gLvl4 : c > gLvl5 ? gLvl5 : gLvl6;
+            stopSL = Math.min(rawSL, c - atrVal * 1.5);
+          } else {
+            lastShortBar = i;
+            aktifYon = -1;
+            const rawH1 = c > gLvl2 ? gLvl2 : c > gLvl3 ? gLvl3 : c > gLvl4 ? gLvl4 : c > gLvl5 ? gLvl5 : c > gLvl6 ? gLvl6 : c - atrVal * 1.2;
+            hedefH1 = Math.min(c - atrVal * 0.65, Math.max(rawH1, c - atrVal * 1.6));
+            hedefH2 = Math.min(hedefH1 - atrVal * 0.65, c - atrVal * 2.4);
+            const rawSL = c < gLvl5 ? gLvl5 : c < gLvl4 ? gLvl4 : c < gLvl3 ? gLvl3 : c < gLvl2 ? gLvl2 : gLvl1;
+            stopSL = Math.max(rawSL, c + atrVal * 1.5);
+          }
+
+          const barsAgo = (n - 1) - i;
+          if (barsAgo < CONFIG.signalLookbackBars) {
+            const liveCandle = klines[klines.length - 1];
+            const currentLivePrice = liveCandle.close;
+            // Track extreme price reached since signal closed (including subsequent closed bars & live wick)
+            let peakHighSinceSignal = liveCandle.high;
+            let peakLowSinceSignal = liveCandle.low;
+            for (let k = i + 1; k < n; k++) {
+              if (highs[k] > peakHighSinceSignal) peakHighSinceSignal = highs[k];
+              if (lows[k] < peakLowSinceSignal) peakLowSinceSignal = lows[k];
+            }
+            detectedSignals.push({
+              id: `${exchange}_${symbol}_${CONFIG.timeframe}_${times[i]}_${tetikLong ? 'LONG' : 'SHORT'}`,
+              exchange,
+              symbol,
+              timeframe: CONFIG.timeframe,
+              direction: tetikLong ? 'LONG' : 'SHORT',
+              score: Number(toplamPuan.toFixed(1)),
+              barsAgo,
+              candleTime: times[i],
+              entryPrice: c,
+              currentPrice: currentLivePrice,
+              peakHigh: peakHighSinceSignal,
+              peakLow: peakLowSinceSignal,
+              hedefH1,
+              hedefH2,
+              stopSL,
+              rsi: Number(rsiVal.toFixed(1)),
+              plusDI: Number(plusDI[i].toFixed(1)),
+              minusDI: Number(minusDI[i].toFixed(1)),
+              volRatio: Number(volRatio.toFixed(2)),
+              reason: anaSebep
+            });
+          }
+        }
+      }
+
+      return detectedSignals.length > 0 ? detectedSignals[detectedSignals.length - 1] : null;
+    }
+
+    // =========================================================================
+    // 4. TP TRACKING & BASARI LISTESI ENGINE
+    // =========================================================================
+    function updateTPTracking(newSignals, livePriceMap) {
+      const resolvedSet = new Set(STATE.resolvedIds || []);
+      // Only track qualified signals meeting the active minimum score filter that have NOT already resolved (TP or SL)
+      newSignals.filter(sig => sig.score >= CONFIG.minScore && !resolvedSet.has(sig.id)).forEach(sig => {
+        if (!STATE.trackedSignals[sig.id]) {
+          STATE.trackedSignals[sig.id] = {
+            ...sig,
+            status: 'ACTIVE',
+            createdAt: Date.now()
+          };
+        } else {
+          STATE.trackedSignals[sig.id].currentPrice = sig.currentPrice;
+          STATE.trackedSignals[sig.id].peakHigh = Math.max(STATE.trackedSignals[sig.id].peakHigh || sig.currentPrice, sig.peakHigh || sig.currentPrice);
+          STATE.trackedSignals[sig.id].peakLow = Math.min(STATE.trackedSignals[sig.id].peakLow || sig.currentPrice, sig.peakLow || sig.currentPrice);
+        }
+      });
+
+      const now = Date.now();
+      const maxAgeMs = 12 * 60 * 60 * 1000;
+
+      Object.keys(STATE.trackedSignals).forEach(id => {
+        const item = STATE.trackedSignals[id];
+        if (now - item.createdAt > maxAgeMs) {
+          STATE.stats.slCount = (STATE.stats.slCount || 0) + 1;
+          delete STATE.trackedSignals[id];
+          return;
+        }
+
+        const latestPrice = livePriceMap[item.exchange]?.[item.symbol] || item.currentPrice;
+        if (!latestPrice) return;
+        item.currentPrice = latestPrice;
+
+        const bestHigh = Math.max(latestPrice, item.peakHigh || latestPrice);
+        const bestLow = Math.min(latestPrice, item.peakLow || latestPrice);
+
+        let hitLevel = null;
+        let hitPrice = latestPrice;
+        let hitSL = false;
+
+        if (item.direction === 'LONG') {
+          if (bestHigh >= item.hedefH2) { hitLevel = 'HEDEF 2 (H2)'; hitPrice = Math.max(latestPrice, item.hedefH2); }
+          else if (bestHigh >= item.hedefH1) { hitLevel = 'HEDEF 1 (H1)'; hitPrice = Math.max(latestPrice, item.hedefH1); }
+          else if (item.stopSL && latestPrice <= item.stopSL) { hitSL = true; }
+        } else {
+          if (bestLow <= item.hedefH2) { hitLevel = 'HEDEF 2 (H2)'; hitPrice = Math.min(latestPrice, item.hedefH2); }
+          else if (bestLow <= item.hedefH1) { hitLevel = 'HEDEF 1 (H1)'; hitPrice = Math.min(latestPrice, item.hedefH1); }
+          else if (item.stopSL && latestPrice >= item.stopSL) { hitSL = true; }
+        }
+
+        if (hitLevel && item.status !== 'TP_HIT') {
+          item.status = 'TP_HIT';
+          const profitPct = item.direction === 'LONG'
+            ? ((hitPrice - item.entryPrice) / item.entryPrice) * 100
+            : ((item.entryPrice - hitPrice) / item.entryPrice) * 100;
+
+          const alreadyInSuccess = STATE.successList.some(s => s.id === item.id);
+          if (!alreadyInSuccess) {
+            STATE.successList.unshift({
+              id: item.id,
+              exchange: item.exchange,
+              symbol: item.symbol,
+              timeframe: item.timeframe || CONFIG.timeframe,
+              direction: item.direction,
+              score: item.score,
+              entryPrice: item.entryPrice,
+              tpPrice: hitPrice,
+              hedefH1: item.hedefH1,
+              hedefH2: item.hedefH2,
+              hitLevel,
+              profitPct: Number(profitPct.toFixed(2)),
+              hitTime: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+              reason: item.reason
+            });
+            if (STATE.successList.length > 500) STATE.successList.pop();
+          }
+          if (!resolvedSet.has(id)) {
+            resolvedSet.add(id);
+            STATE.resolvedIds.push(id);
+          }
+          delete STATE.trackedSignals[id];
+        } else if (hitSL) {
+          if (!resolvedSet.has(id)) {
+            resolvedSet.add(id);
+            STATE.resolvedIds.push(id);
+            STATE.stats.slCount = (STATE.stats.slCount || 0) + 1;
+          }
+          delete STATE.trackedSignals[id];
+        }
+      });
+
+      savePersistence();
+    }
+
+    // =========================================================================
+    // 5. RESILIENT CONCURRENT SCANNER ORCHESTRATOR (NEVER HALTS ON ERRORS)
+    // =========================================================================
+    async function runFullMarketScan() {
+      if (STATE.isScanning) return;
+      STATE.isScanning = true;
+
+      const scanBtn = document.getElementById('manualScanBtn');
+      const scanIcon = document.getElementById('scanIcon');
+      const progressContainer = document.getElementById('progressContainer');
+      const progressStatus = document.getElementById('progressStatus');
+      const progressCount = document.getElementById('progressCount');
+      const progressBar = document.getElementById('progressBar');
+
+      scanBtn.disabled = true;
+      scanBtn.classList.add('opacity-70');
+      scanIcon.classList.add('animate-spin');
+      progressContainer.classList.remove('hidden');
+      progressBar.style.width = '5%';
+      progressStatus.textContent = `Binance & Bybit marjin pariteleri (${CONFIG.timeframe}) hazirlaniyor...`;
+
+      try {
+        const [binanceSymbols, bybitSymbols, livePriceMap] = await Promise.all([
+          fetchBinanceSymbols().catch(() => [...new Set(FALLBACK_SYMBOLS)]),
+          fetchBybitSymbols().catch(() => [...new Set(FALLBACK_SYMBOLS)]),
+          fetchLiveTickers().catch(() => ({ BINANCE: {}, BYBIT: {} }))
+        ]);
+
+        if (STATE.preferredTransport === 'DIRECT') {
+          setConnBadge('OK', 'DIREKT API BAGLANTISI');
+        } else {
+          setConnBadge('TUNNEL', 'CORS TUNEL AKTIF');
+        }
+
+        const tasks = [
+          ...binanceSymbols.map(sym => ({ exchange: 'BINANCE', symbol: sym })),
+          ...bybitSymbols.map(sym => ({ exchange: 'BYBIT', symbol: sym }))
+        ];
+
+        const totalTasks = tasks.length;
+        let completed = 0;
+        let validBinanceCount = 0;
+        let validBybitCount = 0;
+        const foundSignals = [];
+        const CONCURRENCY = 12;
+        let cursor = 0;
+
+        progressStatus.textContent = `[${CONFIG.timeframe}] ${totalTasks} marjin coin canli analiz ediliyor...`;
+
+        async function worker() {
+          while (cursor < totalTasks) {
+            const idx = cursor++;
+            const task = tasks[idx];
+            try {
+              const klines = task.exchange === 'BINANCE'
+                ? await fetchBinanceKlines(task.symbol)
+                : await fetchBybitKlines(task.symbol);
+
+              if (klines && klines.length > 0) {
+                if (task.exchange === 'BINANCE') validBinanceCount++;
+                else validBybitCount++;
+
+                const sig = evaluateIndicator(task.exchange, task.symbol, klines);
+                if (sig) {
+                  foundSignals.push(sig);
+                }
+              }
+            } catch (_) {
+              // Resilient per-pair handling
+            } finally {
+              completed++;
+              if (completed % 12 === 0 || completed === totalTasks) {
+                const pct = Math.min(100, Math.round((completed / totalTasks) * 100));
+                progressBar.style.width = `${pct}%`;
+                progressCount.textContent = `${completed} / ${totalTasks}`;
+              }
+            }
+          }
+        }
+
+        const workers = Array.from({ length: CONCURRENCY }, () => worker());
+        await Promise.all(workers);
+
+        STATE.scannedCounts = {
+          binance: validBinanceCount || binanceSymbols.length,
+          bybit: validBybitCount || bybitSymbols.length
+        };
+
+        foundSignals.sort((a, b) => b.score - a.score);
+        STATE.allSignals = foundSignals;
+
+        updateTPTracking(foundSignals, livePriceMap);
+
+        renderDashboard();
+        document.getElementById('kpiLastUpdate').textContent = new Date().toLocaleTimeString('tr-TR');
+        document.getElementById('kpiActiveTf').textContent = CONFIG.timeframe;
+        progressStatus.textContent = `Tarama tamamlandi: ${foundSignals.length} sinyal listelendi.`;
+      } catch (_) {
+        // Silent recovery: preserve existing state and keep UI clean
+        renderDashboard();
+      } finally {
+        STATE.isScanning = false;
+        STATE.countdown = 60;
+        scanBtn.disabled = false;
+        scanBtn.classList.remove('opacity-70');
+        scanIcon.classList.remove('animate-spin');
+        setTimeout(() => {
+          progressContainer.classList.add('hidden');
+        }, 1200);
+      }
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING & FILTERING
+    // =========================================================================
+    function getFilteredSignals() {
+      return STATE.allSignals.filter(sig => {
+        if (sig.score < CONFIG.minScore) return false;
+        if (STATE.exchangeFilter !== 'ALL' && sig.exchange !== STATE.exchangeFilter) return false;
+        if (STATE.dirFilter !== 'ALL' && sig.direction !== STATE.dirFilter) return false;
+        if (STATE.searchQuery && !sig.symbol.toLowerCase().includes(STATE.searchQuery.toLowerCase())) return false;
+        return true;
+      });
+    }
+
+    function renderDashboard() {
+      const filtered = getFilteredSignals();
+
+      const totalScanned = STATE.scannedCounts.binance + STATE.scannedCounts.bybit;
+      document.getElementById('kpiScanned').textContent = totalScanned;
+      document.getElementById('kpiExchangeBreakdown').textContent = `B: ${STATE.scannedCounts.binance} | Y: ${STATE.scannedCounts.bybit}`;
+      document.getElementById('kpiSignals').textContent = filtered.length;
+      document.getElementById('kpiRawSignals').textContent = `Toplam: ${STATE.allSignals.length}`;
+
+      const longCount = filtered.filter(s => s.direction === 'LONG').length;
+      const shortCount = filtered.filter(s => s.direction === 'SHORT').length;
+      document.getElementById('kpiLong').textContent = longCount;
+      document.getElementById('kpiShort').textContent = shortCount;
+
+      if (filtered.length > 0) {
+        document.getElementById('kpiTopScore').textContent = filtered[0].score.toFixed(1);
+        document.getElementById('kpiTopCoin').textContent = `${filtered[0].symbol} (${filtered[0].exchange === 'BINANCE' ? 'BN' : 'BY'})`;
+      } else {
+        document.getElementById('kpiTopScore').textContent = '-';
+        document.getElementById('kpiTopCoin').textContent = '-';
+      }
+
+      const successCount = STATE.successList.length;
+      const slCount = STATE.stats?.slCount || 0;
+      const activeTrackedCount = Object.keys(STATE.trackedSignals).length;
+      const closedSignalsCount = successCount + slCount;
+      // Win rate % is calculated strictly over completed/closed signals (TP / (TP + SL))
+      const successRatePct = closedSignalsCount > 0 ? ((successCount / closedSignalsCount) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpiTpCount').textContent = `${successCount} (%${successRatePct})`;
+      document.getElementById('tpBadgeCount').textContent = `${successCount} / ${closedSignalsCount} Kapali (%${successRatePct}) | Aktif: ${activeTrackedCount}`;
+      document.getElementById('tableSubtitle').textContent = `(${CONFIG.timeframe} | Son ${CONFIG.signalLookbackBars} Mum | Min Puan: ${CONFIG.minScore})`;
+
+      const tbody = document.getElementById('signalsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="11" class="py-12 text-center text-slate-500 font-mono">
+              Secili filtre ve minimum puan (${CONFIG.minScore}+) kriterine uyan sinyal bulunamadi.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = filtered.map((sig, idx) => {
+          const isLong = sig.direction === 'LONG';
+          const exBadge = sig.exchange === 'BINANCE'
+            ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">BINANCE</span>`
+            : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">BYBIT</span>`;
+
+          const dirBadge = isLong
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">▲ LONG</span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-bold text-[11px] bg-rose-500/15 text-rose-400 border border-rose-500/30">▼ SHORT</span>`;
+
+          const scoreColor = sig.score >= 75 ? 'text-yellow-400 font-extrabold' : sig.score >= 55 ? 'text-cyan-300 font-bold' : 'text-slate-200 font-semibold';
+          const barLabel = sig.barsAgo === 0
+            ? `<span class="px-1.5 py-0.5 rounded bg-yellow-400/15 text-yellow-300 text-[10px]">Son Mum</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px]">-${sig.barsAgo} Mum</span>`;
+
+          const tvSymbol = sig.exchange === 'BINANCE' ? `BINANCE:${sig.symbol}.P` : `BYBIT:${sig.symbol}.P`;
+          const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tvSymbol)}`;
+
+          return `
+            <tr class="hover:bg-slate-800/40 transition group">
+              <td class="py-2.5 px-3 text-slate-500 tabular-nums">${idx + 1}</td>
+              <td class="py-2.5 px-3">
+                <div class="flex items-center gap-2">
+                  ${exBadge}
+                  <a href="${tvUrl}" target="_blank" rel="noopener noreferrer" class="font-bold text-white group-hover:text-yellow-400 transition underline decoration-slate-700 underline-offset-2">
+                    ${sig.symbol}
+                  </a>
+                  <span class="text-[10px] text-slate-500">${sig.timeframe}</span>
+                </div>
+              </td>
+              <td class="py-2.5 px-3">${dirBadge}</td>
+              <td class="py-2.5 px-3 tabular-nums">
+                <div class="flex items-center gap-1.5">
+                  <span class="${scoreColor} text-sm">${sig.score.toFixed(1)}</span>
+                  <div class="w-10 h-1.5 bg-slate-800 rounded-full overflow-hidden hidden sm:block">
+                    <div class="h-full ${isLong ? 'bg-emerald-400' : 'bg-rose-400'}" style="width: ${sig.score}%"></div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-2.5 px-3">${barLabel}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums">
+                <div class="text-white font-semibold">${formatPrice(sig.entryPrice)}</div>
+                <div class="text-[10px] text-slate-400">Anlik: ${formatPrice(sig.currentPrice)}</div>
+              </td>
+              <td class="py-2.5 px-3 text-right tabular-nums text-yellow-400 font-semibold">${formatPrice(sig.hedefH1)}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums text-sky-400">${formatPrice(sig.hedefH2)}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums text-rose-400">${formatPrice(sig.stopSL)}</td>
+              <td class="py-2.5 px-3 text-center tabular-nums">
+                <span class="text-slate-200">RSI:${sig.rsi}</span>
+                <span class="text-slate-600 mx-1">|</span>
+                <span class="${sig.volRatio >= CONFIG.volSpikeMult ? 'text-yellow-400 font-bold' : 'text-slate-400'}">${sig.volRatio}x</span>
+              </td>
+              <td class="py-2.5 px-3 text-[11px] text-slate-300 max-w-[210px] truncate" title="${sig.reason}">
+                ${sig.reason}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const successContainer = document.getElementById('successListContainer');
+      if (STATE.successList.length === 0) {
+        successContainer.innerHTML = `
+          <div class="py-12 px-4 text-center text-xs font-mono text-slate-500">
+            Henuz TP hedefine ulasan sinyal kaydedilmedi. Sinyaller canli takip ediliyor...
+          </div>
+        `;
+      } else {
+        successContainer.innerHTML = STATE.successList.map(item => {
+          const isLong = item.direction === 'LONG';
+          return `
+            <div class="p-3 hover:bg-emerald-950/20 transition flex flex-col gap-1.5 font-mono text-xs">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${item.exchange === 'BINANCE' ? 'bg-amber-500/15 text-amber-400' : 'bg-sky-500/15 text-sky-400'}">
+                    ${item.exchange}
+                  </span>
+                  <span class="font-bold text-white">${item.symbol}</span>
+                  <span class="text-[10px] text-slate-400">[${item.timeframe || '15m'}]</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isLong ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">
+                    ${item.direction}
+                  </span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-slate-950">
+                  ✓ ${item.hitLevel} (+%${Math.abs(item.profitPct).toFixed(2)})
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-[11px] bg-slate-950/60 rounded p-2 border border-slate-800/80 tabular-nums">
+                <div>
+                  <span class="text-slate-500 block text-[10px]">Giris</span>
+                  <span class="text-slate-200">${formatPrice(item.entryPrice)}</span>
+                </div>
+                <div>
+                  <span class="text-slate-500 block text-[10px]">TP Fiyati</span>
+                  <span class="text-emerald-400 font-bold">${formatPrice(item.tpPrice)}</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-slate-500 block text-[10px]">Puan / Saat</span>
+                  <span class="text-yellow-400">${item.score}</span> <span class="text-slate-500">${item.hitTime}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderConfigSummary() {
+      const el = document.getElementById('activeConfigSummary');
+      el.innerHTML = `
+        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-yellow-400 font-bold">TF: ${CONFIG.timeframe}</span>
+        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">Ufuk: <strong class="text-slate-200">${CONFIG.horizonBars} Bar</strong></span>
+        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">DI/RSI: <strong class="text-slate-200">${CONFIG.diLen}/${CONFIG.rsiLen}</strong></span>
+        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">RSI Limit: <strong class="text-rose-400">&lt;${CONFIG.rsiMinShort}</strong> / <strong class="text-emerald-400">&gt;${CONFIG.rsiMaxLong}</strong></span>
+        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">Hacim: <strong class="text-amber-300">${CONFIG.volSpikeMult}x</strong></span>
+        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">Izgara: <strong class="text-slate-200">${CONFIG.gridLookback}</strong></span>
+        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-cyan-400">ADX&ge;${CONFIG.minAdx || 20} | EMA21/50: <strong>${CONFIG.useTrendFilter !== false ? 'ACIK' : 'KAPALI'}</strong></span>
+      `;
+    }
+
+    function populateSettingsInputs() {
+      document.getElementById('cfg_horizonBars').value = CONFIG.horizonBars;
+      document.getElementById('cfg_lookbackRetLen').value = CONFIG.lookbackRetLen;
+      document.getElementById('cfg_minMumAralik').value = CONFIG.minMumAralik;
+      document.getElementById('cfg_tersSinyalBekleme').value = CONFIG.tersSinyalBekleme;
+      document.getElementById('cfg_signalLookbackBars').value = CONFIG.signalLookbackBars;
+      document.getElementById('cfg_diLen').value = CONFIG.diLen;
+      document.getElementById('cfg_rsiLen').value = CONFIG.rsiLen;
+      document.getElementById('cfg_rsiMaxLong').value = CONFIG.rsiMaxLong;
+      document.getElementById('cfg_rsiMinShort').value = CONFIG.rsiMinShort;
+      document.getElementById('cfg_volAvgLen').value = CONFIG.volAvgLen;
+      document.getElementById('cfg_volSpikeMult').value = CONFIG.volSpikeMult;
+      document.getElementById('cfg_gridLookback').value = CONFIG.gridLookback;
+      document.getElementById('cfg_minScore').value = CONFIG.minScore;
+      document.getElementById('cfg_diBonus').value = CONFIG.diBonus;
+      document.getElementById('cfg_volBonus').value = CONFIG.volBonus;
+      document.getElementById('cfg_dirMult').value = CONFIG.dirMult;
+      document.getElementById('cfg_adxMult').value = CONFIG.adxMult;
+      document.getElementById('cfg_minAdx').value = CONFIG.minAdx ?? 20;
+      document.getElementById('cfg_useTrendFilter').value = String(CONFIG.useTrendFilter !== false);
+      syncScoreControls(CONFIG.minScore);
+      syncTimeframeButtons(CONFIG.timeframe);
+    }
+
+    function syncScoreControls(val) {
+      const clamped = Math.max(0, Math.min(99.5, Number(val) || 0));
+      CONFIG.minScore = clamped;
+      document.getElementById('minScoreSlider').value = clamped;
+      document.getElementById('minScoreInput').value = clamped;
+      document.getElementById('cfg_minScore').value = clamped;
+
+      document.querySelectorAll('.score-preset').forEach(btn => {
+        const presetVal = Number(btn.dataset.score);
+        if (presetVal === clamped) {
+          btn.className = 'score-preset px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-yellow-400 text-slate-950 transition';
+        } else {
+          btn.className = 'score-preset px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        }
+      });
+    }
+
+    function syncTimeframeButtons(tf) {
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        if (btn.dataset.tf === tf) {
+          btn.className = 'tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition bg-yellow-400 text-slate-950 shadow-sm';
+        } else {
+          btn.className = 'tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS & 1-MINUTE AUTO-REFRESH LOOP
+    // =========================================================================
+    document.querySelectorAll('.tf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const selectedTf = btn.dataset.tf;
+        if (CONFIG.timeframe === selectedTf) return;
+        CONFIG.timeframe = selectedTf;
+        saveConfig();
+        syncTimeframeButtons(selectedTf);
+        STATE.countdown = 60;
+        runFullMarketScan();
+      });
+    });
+
+    document.querySelectorAll('.ex-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ex-btn').forEach(b => {
+          b.className = 'ex-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition';
+        });
+        btn.className = 'ex-btn px-2.5 py-1 rounded-md bg-yellow-400 text-slate-950 font-bold transition';
+        STATE.exchangeFilter = btn.dataset.exchange;
+        renderDashboard();
+      });
+    });
+
+    document.querySelectorAll('.dir-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dir-btn').forEach(b => {
+          b.classList.remove('bg-slate-700', 'text-white', 'font-semibold');
+        });
+        btn.classList.add('bg-slate-700', 'text-white', 'font-semibold');
+        STATE.dirFilter = btn.dataset.dir;
+        renderDashboard();
+      });
+    });
+
+    document.getElementById('minScoreSlider').addEventListener('input', (e) => {
+      syncScoreControls(e.target.value);
+      saveConfig();
+      renderDashboard();
+    });
+
+    document.getElementById('minScoreInput').addEventListener('input', (e) => {
+      syncScoreControls(e.target.value);
+      saveConfig();
+      renderDashboard();
+    });
+
+    document.querySelectorAll('.score-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        syncScoreControls(btn.dataset.score);
+        saveConfig();
+        renderDashboard();
+      });
+    });
+
+    document.getElementById('toggleSettingsBtn').addEventListener('click', () => {
+      const drawer = document.getElementById('settingsDrawer');
+      drawer.classList.toggle('hidden');
+    });
+
+    document.getElementById('applySettingsBtn').addEventListener('click', () => {
+      CONFIG.horizonBars = Math.max(1, Math.min(30, parseInt(document.getElementById('cfg_horizonBars').value, 10) || 5));
+      CONFIG.lookbackRetLen = Math.max(5, Math.min(100, parseInt(document.getElementById('cfg_lookbackRetLen').value, 10) || 20));
+      CONFIG.minMumAralik = Math.max(0, Math.min(300, parseInt(document.getElementById('cfg_minMumAralik').value, 10) || 12));
+      CONFIG.tersSinyalBekleme = Math.max(0, Math.min(100, parseInt(document.getElementById('cfg_tersSinyalBekleme').value, 10) || 5));
+      CONFIG.signalLookbackBars = Math.max(1, Math.min(5, parseInt(document.getElementById('cfg_signalLookbackBars').value, 10) || 2));
+      CONFIG.diLen = Math.max(2, Math.min(50, parseInt(document.getElementById('cfg_diLen').value, 10) || 14));
+      CONFIG.rsiLen = Math.max(2, Math.min(50, parseInt(document.getElementById('cfg_rsiLen').value, 10) || 14));
+      CONFIG.rsiMaxLong = Math.max(50, Math.min(95, parseFloat(document.getElementById('cfg_rsiMaxLong').value) || 80));
+      CONFIG.rsiMinShort = Math.max(5, Math.min(50, parseFloat(document.getElementById('cfg_rsiMinShort').value) || 30));
+      CONFIG.volAvgLen = Math.max(5, Math.min(100, parseInt(document.getElementById('cfg_volAvgLen').value, 10) || 20));
+      CONFIG.volSpikeMult = Math.max(1.1, Math.min(10, parseFloat(document.getElementById('cfg_volSpikeMult').value) || 2.0));
+      CONFIG.gridLookback = Math.max(20, Math.min(500, parseInt(document.getElementById('cfg_gridLookback').value, 10) || 60));
+      CONFIG.diBonus = Math.max(0, Math.min(40, parseFloat(document.getElementById('cfg_diBonus').value) || 10));
+      CONFIG.volBonus = Math.max(0, Math.min(40, parseFloat(document.getElementById('cfg_volBonus').value) || 10));
+      CONFIG.dirMult = Math.max(500, Math.min(6000, parseFloat(document.getElementById('cfg_dirMult').value) || 2800));
+      CONFIG.adxMult = Math.max(0.1, Math.min(2.0, parseFloat(document.getElementById('cfg_adxMult').value) || 0.6));
+      CONFIG.minAdx = Math.max(0, Math.min(50, parseFloat(document.getElementById('cfg_minAdx').value) || 20));
+      CONFIG.useTrendFilter = document.getElementById('cfg_useTrendFilter').value === 'true';
+
+      syncScoreControls(document.getElementById('cfg_minScore').value);
+      saveConfig();
+      document.getElementById('settingsDrawer').classList.add('hidden');
+      STATE.countdown = 60;
+      runFullMarketScan();
+    });
+
+    document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+      CONFIG = { ...DEFAULT_CONFIG };
+      saveConfig();
+      populateSettingsInputs();
+      STATE.countdown = 60;
+      runFullMarketScan();
+    });
+
+    document.getElementById('toggleAutoBtn').addEventListener('click', (e) => {
+      STATE.autoRefresh = !STATE.autoRefresh;
+      if (STATE.autoRefresh) {
+        e.target.textContent = 'OTO: ACIK';
+        e.target.className = 'text-emerald-400 hover:text-emerald-300 font-bold pr-1.5 border-r border-slate-800';
+      } else {
+        e.target.textContent = 'OTO: DURDU';
+        e.target.className = 'text-rose-400 hover:text-rose-300 font-bold pr-1.5 border-r border-slate-800';
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      STATE.searchQuery = e.target.value.trim();
+      renderDashboard();
+    });
+
+    document.getElementById('manualScanBtn').addEventListener('click', () => {
+      STATE.countdown = 60;
+      runFullMarketScan();
+    });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      STATE.successList = [];
+      STATE.trackedSignals = {};
+      STATE.stats = { slCount: 0 };
+      STATE.resolvedIds = [];
+      savePersistence();
+      renderDashboard();
+    });
+
+    setInterval(() => {
+      if (!STATE.autoRefresh) return;
+      if (STATE.isScanning) return;
+      STATE.countdown--;
+      if (STATE.countdown <= 0) {
+        STATE.countdown = 60;
+        runFullMarketScan();
+      }
+      document.getElementById('countdownTimer').textContent = `${STATE.countdown}s`;
+    }, 1000);
+
+    populateSettingsInputs();
+    renderConfigSummary();
+    renderDashboard();
+    runFullMarketScan();
+  </script>
+</body>
+</html>

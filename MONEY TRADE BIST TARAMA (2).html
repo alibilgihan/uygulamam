@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🌹 MONEY TRADER — BIST Tarama Paneli</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+body{font-family:'Space Grotesk',sans-serif;background:#07070d;color:#e2e8f0}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#0b0c10}
+::-webkit-scrollbar-thumb{background:#1f2937;border-radius:4px}
+.card{background:#10131c;border:1px solid #1e2433;border-radius:1rem}
+.tab{display:flex;align-items:center;gap:.5rem;padding:.7rem 1.1rem;border-radius:.9rem;cursor:pointer;
+ border:1px solid #1e2433;background:#10131c;transition:.15s;white-space:nowrap;font-size:12px;font-weight:700;color:#94a3b8}
+.tab:hover{border-color:#334155;color:#e2e8f0}
+.tab.active{color:#fff;border-color:var(--ac);background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 18%,transparent),transparent);
+ box-shadow:0 0 20px -6px var(--ac)}
+.chip{display:inline-flex;align-items:center;gap:.45rem;padding:.42rem .7rem;border-radius:.6rem;
+ background:#f8fafc;color:#475569;font-size:11px;font-weight:600;border:1px solid #cbd5e1;white-space:nowrap}
+.chip em{font-style:normal;font-weight:800;color:#0f172a}
+.chip b{color:#0f172a;font-weight:800}
+.chip .x{color:#94a3b8;font-weight:700;margin-left:.1rem}
+.chip .trb{background:#dc2626;color:#fff;border-radius:9999px;padding:.12rem .5rem;font-size:10px;font-weight:800}
+table.res{width:100%;border-collapse:collapse;font-size:12px}
+table.res th{position:sticky;top:0;background:#141824;color:#94a3b8;font-size:10px;text-transform:uppercase;letter-spacing:.08em;
+ padding:.6rem .75rem;text-align:left;border-bottom:1px solid #1e2433;z-index:1}
+table.res td{padding:.55rem .75rem;border-bottom:1px solid #161b28;color:#cbd5e1;white-space:nowrap}
+table.res tr:hover td{background:#161a26}
+.up{color:#34d399;font-weight:700}.dn{color:#f87171;font-weight:700}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+.chev{transition:.2s}
+.ai-badge{background:linear-gradient(90deg,#ec4899,#8b5cf6);color:white;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:bold;}
+</style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+<div class="max-w-[1500px] mx-auto space-y-4">
+
+<header class="card p-5 flex flex-col md:flex-row justify-between items-center gap-4" style="border-color:rgba(244,63,94,.25);box-shadow:0 0 25px -8px rgba(244,63,94,.4)">
+  <div class="flex items-center gap-4">
+    <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-purple-600 to-rose-500 flex items-center justify-center text-2xl">🌹</div>
+    <div>
+      <h1 class="text-xl md:text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-rose-400 to-rose-600">MONEY TRADER PURPLE ROSE</h1>
+      <p class="text-[11px] text-gray-500 tracking-widest">BIST TARAMA PANELİ · CANLI SCANNER API · SADECE KOŞULA UYAN HİSSELER</p>
+    </div>
+  </div>
+  <div class="flex items-center gap-2 text-[11px] text-gray-400 bg-[#161a23] px-4 py-2.5 rounded-xl border border-gray-800 max-w-md">
+    <i class="fa-solid fa-bolt text-yellow-400 text-base"></i>
+    <span>Artık widget yok! Her sekme, görsellerdeki filtreleri <b class="text-white">TradingView Scanner API</b>'sine gönderir — tabloda yalnızca taramayı geçen hisseler listelenir (60 sn'de bir otomatik yenilenir).</span>
+  </div>
+</header>
+
+<div id="tabs" class="flex gap-2 overflow-x-auto pb-1"></div>
+<div id="pages"></div>
+
+</div>
+
+<script>
+/* ══════════ TARAMA TANIMLARI ══════════ */
+const TABS=[
+{id:"ralli",icon:"🚀",name:"MİNİ RALLİ 2025",accent:"#f59e0b",
+ chips:[["flag"],["Fiyat","↗","BB, 20, Upper"],["Değ","<","%95"],["Fiyat","↗","EMA, 50"],["Perf, 1H","<","%10"],["Göreceli hacim",">","1"]],
+ filters:[
+  {f:{left:"close",operation:"crosses_above",right:"BB.upper"}},
+  {f:{left:"change",operation:"less",right:95}},
+  {f:{left:"close",operation:"crosses_above",right:"EMA50"}},
+  {f:{left:"change|60",operation:"less",right:10},opt:"Perf, 1H < %10"},
+  {f:{left:"relative_volume_10d_calc",operation:"greater",right:1}}]},
+
+{id:"sniper",icon:"🎯",name:"SNIPER MT 2026",accent:"#22d3ee",
+ chips:[["flag"],["Değ",">","0 TRY"],["Ort. hacim, 10G","<","Hacim"],["MFI, 14","≥","50"],["CMF, 20",">","0"],["Ort. hacim, 90G",">","500K"],["RSI, 14",">","60"],["ADX, 14",">","40"]],
+ filters:[
+  {f:{left:"change",operation:"greater",right:0}},
+  {f:{left:"volume",operation:"greater",right:"average_volume_10d_calc"}},
+  {f:{left:"MFI",operation:"egreater",right:50}},
+  {f:{left:"ChaikinMoneyFlow",operation:"greater",right:0}},
+  {f:{left:"average_volume_90d_calc",operation:"greater",right:500000}},
+  {f:{left:"RSI",operation:"greater",right:60}},
+  {f:{left:"ADX",operation:"greater",right:40}}]},
+
+{id:"quantum",icon:"⚛️",name:"QUANTUM KESİŞİM 2026",accent:"#a78bfa",
+ chips:[["flag"],["Hull HO, 9","↘","Fiyat"],["ADX, 14","≥","20"],["RSI, 14","≥","55"],["Hacim değişimi",">","%3"],["BB, 20, Upper","<","Fiyat"],["DMI, 14, Positive",">","Negative"]],
+ filters:[
+  {f:{left:"HullMA9",operation:"crosses_below",right:"close"}},
+  {f:{left:"ADX",operation:"egreater",right:20}},
+  {f:{left:"RSI",operation:"egreater",right:55}},
+  {f:{left:"volume_change",operation:"greater",right:3},opt:"Hacim değişimi > %3"},
+  {f:{left:"BB.upper",operation:"less",right:"close"}},
+  {f:{left:"ADX+DI",operation:"greater",right:"ADX-DI"}}]},
+
+{id:"flama",icon:"🚩",name:"FLAMA ÜÇGEN 2025",accent:"#34d399",
+ chips:[["flag"],["Değ, 1H","<","%15"],["Belirli zamandaki göreceli hacim",">","1"],["RSI, 14",">","55"],["ADX, 14",">","25"],["Stokastik RSI, K","<","20"],["Stokastik RSI","K ↗ D"],["Değ","<","%95"]],
+ filters:[
+  {f:{left:"change|60",operation:"less",right:15},opt:"Değ, 1H < %15"},
+  {f:{left:"relative_volume_10d_calc",operation:"greater",right:1}},
+  {f:{left:"RSI",operation:"greater",right:55}},
+  {f:{left:"ADX",operation:"greater",right:25}},
+  {f:{left:"Stoch.RSI.K",operation:"less",right:20}},
+  {f:{left:"Stoch.RSI.K",operation:"crosses_above",right:"Stoch.RSI.D"}},
+  {f:{left:"change",operation:"less",right:95}}]},
+
+{id:"tavan",icon:"🔝",name:"TAVAN TARAMA",accent:"#fb923c",
+ chips:[["flag"],["Değişim","∈","%5–9.8"],["Hacim",">","2M"],["RSI, 14","∈","55–80"],["Fiyat",">","SMA 20"]],
+ filters:[
+  {f:{left:"change",operation:"in_range",right:[5,9.8]}},
+  {f:{left:"volume",operation:"greater",right:2000000}},
+  {f:{left:"RSI",operation:"in_range",right:[55,80]}},
+  {f:{left:"close",operation:"greater",right:"SMA20"}}]},
+
+{id:"aday",icon:"🏆",name:"TAVAN ADAYLARI",accent:"#ef4444",
+ chips:[["flag"],["Değişim","≥","%5"],["Hacim","≥","5M"],["RSI, 14","∈","60–80"],["Fiyat",">","SMA 50"],["MACD",">","Sinyal"]],
+ filters:[
+  {f:{left:"change",operation:"egreater",right:5}},
+  {f:{left:"volume",operation:"egreater",right:5000000}},
+  {f:{left:"RSI",operation:"in_range",right:[60,80]}},
+  {f:{left:"close",operation:"greater",right:"SMA50"}},
+  {f:{left:"MACD.macd",operation:"greater",right:"MACD.signal"}}]},
+
+{id:"ozel",icon:"👑",name:"MONEY TRADER ÖZEL",accent:"#d946ef",
+ chips:[["flag"],["Fiyat","↗","5G Yüksek (Pivot/BOS)"],["Mum","🟢","Boğa (close > open)"],["Gör. Hacim","≥","0.8x"],["Fiyat",">","SMA 20"],["Fiyat",">","EMA 50"],["RSI, 14","∈","50–80"]],
+ filters:[
+  {f:{left:"close",operation:"crosses_above",right:"High.5D"}},
+  {f:{left:"close",operation:"greater",right:"open"}},
+  {f:{left:"relative_volume_10d_calc",operation:"egreater",right:0.8}},
+  {f:{left:"close",operation:"greater",right:"SMA20"}},
+  {f:{left:"close",operation:"greater",right:"EMA50"}},
+  {f:{left:"RSI",operation:"in_range",right:[50,80]}}],
+ not:`<b class="text-fuchsia-400">👑 MONEY TRADER PURPLE ROSE indikatörünün son mum AL sinyallerine yaklaşık tarama.</b> <span class="text-gray-400">⚠️ Takoz/PUMP sinyali Pine-only'dir: indikatörü grafiğe ekleyip <code class="text-yellow-400 bg-black/40 px-1 rounded">PUMP</code> etiketini takip edin.</span>`},
+
+{id:"mt",icon:"🌹",name:"MT ÖZEL İNDİKATÖR",accent:"#f43f5e",
+ chips:[["RSI(14)","∈","50–72"],["Göreceli hacim","≥","1.5x"],["Fiyat",">","SMA20"],["Fiyat",">","SMA50"],["Değ",">","0"]],
+ filters:[
+  {f:{left:"RSI",operation:"in_range",right:[50,72]}},
+  {f:{left:"relative_volume_10d_calc",operation:"egreater",right:1.5}},
+  {f:{left:"close",operation:"greater",right:"SMA20"}},
+  {f:{left:"close",operation:"greater",right:"SMA50"}},
+  {f:{left:"change",operation:"greater",right:0}}],
+ not:`<b class="text-rose-400">⚠️ Not:</b> "Son 2 mumda AL sinyali + RSI uyumsuzluğu" yalnızca Pine Script ile taranabilir. Bu sekme yaklaşık tarama yapar (RSI 50–72 toparlanması, hacim ≥1.5x, fiyat > SMA20 & SMA50). Sinyal hassasiyeti için <b>MT PURPLE ROSE [CANLI TARA]</b> Pine kodunu grafikte kullanın.`},
+
+{id:"kama",icon:"📉",name:"ALÇALAN KAMA TARAMASI 2026",accent:"#38bdf8",
+ chips:[["flag"],["Hacim",">","Ort. hacim, 30G"],["Fiyat",">","SMA, 50"],["Değ",">","%2"]],
+ filters:[
+  {f:{left:"volume",operation:"greater",right:"average_volume_30d_calc"}},
+  {f:{left:"close",operation:"greater",right:"SMA50"}},
+  {f:{left:"change",operation:"greater",right:2}}]},
+
+{id:"golden",icon:"🌟",name:"GOLDEN CROSS",accent:"#facc15",
+ chips:[["flag"],["EMA, 50","↗","SMA, 200"],["DMI, 14, Positive",">","Negative"],["Analist derecelendirmesi","","(2)"],["Osilatör derecelendirmesi","","(3)"],["HO derecelendirmesi","","(3)"],["Teknik derecelendirmesi","","(3)"]],
+ filters:[
+  {f:{left:"EMA50",operation:"crosses_above",right:"SMA200"}},
+  {f:{left:"ADX+DI",operation:"greater",right:"ADX-DI"}},
+  {f:{left:"Recommend.Analyst",operation:"in_range",right:["strong_buy","buy"]},opt:"Analist derecelendirmesi (2)"},
+  {f:{left:"Recommend.Other",operation:"in_range",right:["strong_buy","buy","neutral"]},opt:"Osilatör derecelendirmesi (3)"},
+  {f:{left:"Recommend.MA",operation:"in_range",right:["strong_buy","buy","neutral"]},opt:"HO derecelendirmesi (3)"},
+  {f:{left:"Recommend.All",operation:"in_range",right:["strong_buy","buy","neutral"]},opt:"Teknik derecelendirmesi (3)"}],
+ not:`<b class="text-yellow-400">🌟 Golden Cross:</b> EMA50'nin SMA200'ü yukarı kesmesi + DI+ > DI− teyidi. Derecelendirme filtreleri (Analist/Osilatör/HO/Teknik) API tarafından kabul edilmezse otomatik devre dışı kalır, çekirdek kırılım koşullarıyla tarama sürer.`},
+
+{id:"doji",icon:"🕯️",name:"DOJİ TARAMA AYLIK",accent:"#f472b6",
+ chips:[["flag"],["HO derecelendirmesi","","(3)"],["Osilatör derecelendirmesi","","(3)"],["Teknik derecelendirmesi","","(3)"],["Ort. hacim, 30G",">","0"],["Hacim değişimi",">","%10"],["Mom, 10",">","0"],["Patern, 1A","","(27)"]],
+ filters:[
+  {f:{left:"average_volume_30d_calc",operation:"greater",right:0}},
+  {f:{left:"volume_change",operation:"greater",right:10}},
+  {f:{left:"Mom",operation:"greater",right:0}},
+  {f:{left:"Recommend.MA",operation:"in_range",right:["strong_buy","buy","neutral"]},opt:"HO derecelendirmesi (3)"},
+  {f:{left:"Recommend.Other",operation:"in_range",right:["strong_buy","buy","neutral"]},opt:"Osilatör derecelendirmesi (3)"},
+  {f:{left:"Recommend.All",operation:"in_range",right:["strong_buy","buy","neutral"]},opt:"Teknik derecelendirmesi (3)"},
+  {f:{left:"Candle.Doji|1M",operation:"equal",right:true},opt:"Patern, 1A (Doji)"}],
+ not:`<b class="text-pink-400">🕯️ Not:</b> Orijinal taramadaki "Patern, 1A (27)" filtresi 27 farklı mum formasyonunun <b>HERHANGİ BİRİ</b> (OR) ile eşleşmesini sağlar; API yalnızca VE (AND) koşulları desteklediği için burada yaklaşık olarak aylık <b>Doji</b> paterni kullanılır. API kabul etmezse bu koşul otomatik düşer.`},
+
+{id:"macddip",icon:"🧲",name:"MACD DİP HİSSE TARAMA 19.01.2026",accent:"#4ade80",
+ chips:[["flag"],["Perf, 1H","∈","%0–5"],["Değ",">","%2"],["Değ, 1A",">","%5"],["EMA, 50","<","Fiyat"],["RSI, 14","≥","50"]],
+ filters:[
+  {f:{left:"change|60",operation:"in_range",right:[0,5]},opt:"Perf, 1H %0–5"},
+  {f:{left:"change",operation:"greater",right:2}},
+  {f:{left:"change|1M",operation:"greater",right:5},opt:"Değ, 1A > %5"},
+  {f:{left:"EMA50",operation:"less",right:"close"}},
+  {f:{left:"RSI",operation:"egreater",right:50}}]},
+
+{id:"ozel2026",icon:"⭐",name:"ÖZEL 2026",accent:"#60a5fa",
+ chips:[["flag"],["Hacim",">","Ort. hacim, 30G"],["CCI, 20","≥","0"],["Fiyat","≥","EMA, 10"],["RSI, 14","≥","50"],["ADX, 14","≥","25"],["Mom, 10",">","0"],["DMI, 14, Positive",">","Negative"],["Hacim değişimi",">","%0"]],
+ filters:[
+  {f:{left:"volume",operation:"greater",right:"average_volume_30d_calc"}},
+  {f:{left:"CCI20",operation:"egreater",right:0}},
+  {f:{left:"close",operation:"egreater",right:"EMA10"}},
+  {f:{left:"RSI",operation:"egreater",right:50}},
+  {f:{left:"ADX",operation:"egreater",right:25}},
+  {f:{left:"Mom",operation:"greater",right:0}},
+  {f:{left:"ADX+DI",operation:"greater",right:"ADX-DI"}},
+  {f:{left:"volume_change",operation:"greater",right:0}}]},
+
+{id:"usd_rsi",icon:"💵",name:"USD RSI 50 BREAKOUT",accent:"#10b981",
+ chips:[["RSI 14",">=","50"],["Trend","Nötr/Boğa"]],
+ filters:[
+  {f:{left:"RSI",operation:"egreater",right:50}}
+],
+ not:`<b class="text-emerald-400">💵 RSI 50+ Taraması:</b> BIST hisseleri TRY bazlı işlem gördüğü için "Para Birimi = USD" filtresi sistemde sonuç vermemektedir. Bu tarama, bunun yerine BIST hisseleri arasında RSI değeri 50 ve üzerinde olan (güç dengesi üzerinde veya kırılım gerçekleştirmiş) hisseleri listeler.`},
+
+// YENİ EKLENEN AI BÖLÜMÜ
+{id:"ai_pick",icon:"🧠",name:"AI ÖZEL SEÇİM",accent:"#ec4899",
+ chips:[["Yapay Zeka","Analiz","Top 10"],["Potansiyel","Yüksek","Puanlama"],["Neden?","Açıklama","Var"]],
+ filters:[], // Filters are handled dynamically in JS
+ isAi:true,
+ aiMode: 'general',
+ not:`<b class="text-pink-400">🧠 AI Genel Seçim:</b> Diğer tüm tarama sonuçlarını tarar, RSI momentumu, Hacim patlaması ve ADX trend gücünü puanlayarak en yüksek yükselme olasılığına sahip 10 hisseyi seçer. Yanındaki not, seçilme nedenini teknik olarak açıklar.`},
+
+// YENİ EKLENEN TAVAN ADAYLARI BÖLÜMÜ
+{id:"ai_tavan",icon:"🚀",name:"YARININ TAVAN ADAYLARI",accent:"#fbbf24",
+ chips:[["Ertesi Gün","Hedef","Tavan"],["Analiz","Derinlik","Hacim+RSI"],["Strateji","Gün Sonu","Seçim"]],
+ filters:[],
+ isAi:true,
+ aiMode: 'tavan',
+ not:`<b class="text-yellow-400">🚀 Yarının Tavan Adayları:</b> Gün kapanışı sonrası analiz edilir. <b>Hacim Patlaması (>2x)</b>, <b>Güçlü Kapanış (%5+)</b> ve <b>RSI Momentumunu (55-75)</b> birleştirerek ertesi gün limit yukarı gitme potansiyeli en yüksek hisseleri listeler. <br><span class="text-gray-500 text-[10px]">Not: Bu bir tahmin modelidir, yatırım tavsiyesi değildir.</span>`}
+];
+
+const API="https://scanner.tradingview.com/turkey/scan";
+const COLS=["name","close","change","volume","relative_volume_10d_calc","RSI","ADX"];
+const BASE=[{left:"is_primary",operation:"equal",right:true},{left:"typespecs",operation:"has",right:["common"]}];
+const loaded={},state={active:null};
+// Global store for AI analysis
+const globalStockData = {}; 
+
+const chipHTML=c=>c[0]==="flag"
+ ?`<span class="chip"><span class="trb">🇹🇷 TR</span><i class="fa-solid fa-chevron-down text-[9px] text-gray-500"></i></span>`
+ :`<span class="chip">${c[0]} <em>${c[1]}</em> <b>${c[2]}</b><span class="x">×</span></span>`;
+
+/* ══════════ SEKMELER ══════════ */
+const tabsEl=document.getElementById('tabs'),pagesEl=document.getElementById('pages');
+TABS.forEach(t=>{
+  const b=document.createElement('button');
+  b.className='tab';b.style.setProperty('--ac',t.accent);b.id='tab-'+t.id;
+  b.innerHTML=`<span>${t.icon}</span><span>${t.name}</span>`;
+  b.onclick=()=>activate(t.id);
+  tabsEl.appendChild(b);
+
+  const p=document.createElement('div');
+  p.id='page-'+t.id;p.className='hidden space-y-4';
+  p.innerHTML=`
+  <details class="card overflow-hidden" open>
+    <summary class="p-4 flex items-center gap-3 hover:bg-[#161a23]/40">
+      <span class="text-lg">${t.icon}</span>
+      <div class="flex-1">
+        <div class="text-sm font-bold" style="color:${t.accent}">${t.name} — Tarama Koşulları</div>
+        <div class="text-[10px] text-gray-500">Bu filtreler API'ye otomatik uygulanır — elle seçmenize gerek yok</div>
+      </div>
+      <i class="fa-solid fa-chevron-down chev text-xs text-gray-600"></i>
+    </summary>
+    <div class="px-4 pb-4 flex flex-wrap gap-2 border-t border-gray-800/60 pt-3">${t.chips.map(chipHTML).join("")}</div>
+    ${t.not?`<div class="mx-4 mb-4 p-3 rounded-xl bg-rose-500/5 border border-rose-500/20 text-[11px] text-gray-300 leading-relaxed">${t.not}</div>`:''}
+  </details>
+
+  <div class="card overflow-hidden" style="border-color:${t.accent}33">
+    <div class="px-4 py-3 border-b border-gray-800 flex flex-wrap items-center gap-2 bg-[#141824]">
+      <span class="w-2 h-2 rounded-full" style="background:${t.accent}"></span>
+      <span class="text-xs font-bold text-gray-300">${t.name}</span>
+      <span id="cnt-${t.id}" class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${t.accent}22;color:${t.accent}">—</span>
+      <span id="st-${t.id}" class="text-[10px] text-gray-500"></span>
+      <button onclick="load('${t.id}')" class="ml-auto text-[10px] font-bold text-gray-300 bg-[#161a23] hover:bg-[#1d2330] border border-gray-700 rounded-lg px-3 py-1.5 transition">
+        <i class="fa-solid fa-rotate-right mr-1"></i>Yenile
+      </button>
+    </div>
+    <div id="warn-${t.id}" class="hidden px-4 py-2 text-[10px] text-amber-300 bg-amber-500/10 border-b border-amber-500/20"></div>
+    <div id="box-${t.id}" class="overflow-auto" style="max-height:600px">
+      <div class="p-10 text-center text-gray-600 text-xs">Bekleniyor…</div>
+    </div>
+  </div>`;
+  pagesEl.appendChild(p);
+});
+
+function activate(id){
+  state.active=id;
+  TABS.forEach(t=>{
+    document.getElementById('tab-'+t.id).classList.toggle('active',t.id===id);
+    document.getElementById('page-'+t.id).classList.toggle('hidden',t.id!==id);
+  });
+  if(!loaded[id]) load(id);
+}
+
+/* ══════════ SCANNER API SORGUSU ══════════ */
+async function post(filters){
+  const body=JSON.stringify({
+    symbols:{query:{types:[]},tickers:[]},
+    options:{lang:"tr"},
+    columns:COLS,
+    sort:{sortBy:"change",sortOrder:"desc"},
+    range:[0,100],
+    filter:[...BASE,...filters]
+  });
+  const urls=[API,"https://corsproxy.io/?url="+encodeURIComponent(API)];
+  let err;
+  for(const u of urls){
+    try{
+      const r=await fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body});
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      return await r.json();
+    }catch(e){err=e}
+  }
+  throw err||new Error("network");
+}
+
+async function load(id){
+  const t=TABS.find(x=>x.id===id);
+  const box=document.getElementById('box-'+id),cnt=document.getElementById('cnt-'+id),
+        st=document.getElementById('st-'+id),warn=document.getElementById('warn-'+id);
+  loaded[id]=Date.now();
+  warn.classList.add('hidden');
+  
+  // AI Logic Check
+  if(t.isAi) {
+     runAiAnalysis(box, cnt, st, t.aiMode || 'general');
+     return;
+  }
+
+  box.innerHTML=`<div class="p-10 text-center text-gray-500 text-xs"><i class="fa-solid fa-circle-notch fa-spin mr-2" style="color:${t.accent}"></i>Tarama çalışıyor — yalnızca koşulu sağlayanlar gelecek…</div>`;
+
+  let res,dropped=null;
+  try{ res=await post(t.filters.map(f=>f.f)); }
+  catch(e1){
+    try{ res=await post(t.filters.filter(f=>!f.opt).map(f=>f.f));
+         dropped=t.filters.filter(f=>f.opt).map(f=>f.opt).join(" · "); }
+    catch(e2){
+      box.innerHTML=`<div class="p-10 text-center text-xs text-gray-500">
+        <i class="fa-solid fa-triangle-exclamation text-amber-400 text-xl mb-3"></i><br>
+        TradingView Scanner API'sine ulaşılamadı (ağ/CORS).<br>
+        <button onclick="load('${id}')" class="mt-3 text-[11px] font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-lg px-4 py-2">Tekrar Dene</button></div>`;
+      cnt.textContent="hata"; st.textContent=""; return;
+    }
+  }
+
+  const rows=res.data||[];
+  cnt.textContent=rows.length+(res.totalCount>rows.length?` / ${res.totalCount}`:"")+" hisse";
+  st.textContent="· "+new Date().toLocaleTimeString('tr-TR')+" · otomatik yenileme 60 sn";
+  if(dropped){warn.textContent="⚠ API bu koşulları şu an kabul etmedi, diğerleriyle tarandı: "+dropped;warn.classList.remove('hidden');}
+
+  if(!rows.length){
+    box.innerHTML=`<div class="p-10 text-center text-xs text-gray-500"><i class="fa-solid fa-magnifying-glass text-xl mb-3 text-gray-600"></i><br>Şu an bu taramayı geçen hisse yok. Sayfa 60 sn'de bir yenilenir — sinyal geldiğinde burada görürsün. 🎯</div>`;
+    return;
+  }
+
+  // Store data for AI
+  rows.forEach(r => {
+      const sym=r.s.replace(/^BIST:/,"");
+      const [nm,cl,ch,vol,rv,rsi,adx]=r.d;
+      globalStockData[sym] = {sym, nm, cl, ch, vol, rv, rsi, adx};
+  });
+
+  const fN=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
+  const fV=new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFractionDigits:1});
+  box.innerHTML=`<table class="res"><thead><tr>
+    <th>#</th><th>Sembol</th><th>Son Fiyat</th><th>Değişim</th><th>Hacim</th><th>Gör. Hacim</th><th>RSI</th><th>ADX</th><th></th>
+  </tr></thead><tbody>${rows.map((r,i)=>{
+    const [nm,cl,ch,vol,rv,rsi,adx]=r.d, sym=r.s.replace(/^BIST:/,"");
+    return `<tr>
+      <td class="text-gray-600">${i+1}</td>
+      <td><b class="text-white">${sym}</b> <span class="text-gray-500 text-[10px]">${nm||""}</span></td>
+      <td>${cl!=null?fN.format(cl):"—"}</td>
+      <td class="${ch>=0?'up':'dn'}">${ch!=null?(ch>=0?"+":"")+fN.format(ch)+"%":"—"}</td>
+      <td>${vol!=null?fV.format(vol):"—"}</td>
+      <td>${rv!=null?fN.format(rv)+"x":"—"}</td>
+      <td>${rsi!=null?fN.format(rsi):"—"}</td>
+      <td>${adx!=null?fN.format(adx):"—"}</td>
+      <td><a class="text-gray-500 hover:text-white" target="_blank" href="https://tr.tradingview.com/chart/?symbol=${encodeURIComponent("BIST:"+sym)}"><i class="fa-solid fa-arrow-up-right-from-square"></i></a></td>
+    </tr>`;}).join("")}</tbody></table>`;
+}
+
+/* ══════════ AI ANALİZ MOTORU ══════════ */
+function runAiAnalysis(box, cnt, st, mode) {
+    const title = mode === 'tavan' ? "Yarının Tavan Adayları" : "Genel Yükseliş Adayları";
+    const iconColor = mode === 'tavan' ? "#fbbf24" : "#ec4899";
+    
+    box.innerHTML=`<div class="p-10 text-center text-gray-500 text-xs"><i class="fa-solid fa-brain fa-pulse mr-2" style="color:${iconColor}"></i>Yapay Zeka ${title} analiz ediyor...</div>`;
+    
+    setTimeout(() => {
+        const stocks = Object.values(globalStockData);
+        if(stocks.length === 0) {
+            box.innerHTML=`<div class="p-10 text-center text-xs text-gray-500">Henüz yeterli veri yok. Lütfen diğer sekmelerde 'Yenile' butonuna basarak veri toplayın.</div>`;
+            return;
+        }
+
+        let scored = [];
+
+        if (mode === 'tavan') {
+            // --- TAVAN ADAYLARI ALGORİTMASI ---
+            scored = stocks.map(s => {
+                let score = 0;
+                let reasons = [];
+
+                // 1. Güçlü Kapanış (Tavan için en az %5-7 arası artış şart)
+                if(s.ch >= 7) { score += 40; reasons.push("Güçlü Kapanış (>%7)"); }
+                else if(s.ch >= 5) { score += 25; reasons.push("İyi Kapanış (>%5)"); }
+                else if(s.ch > 0) { score += 5; }
+
+                // 2. Hacim Patlaması (Tavan için 2x üzeri relatif hacim kritik)
+                if(s.rv > 3) { score += 40; reasons.push("Dev Hacim (3x+)"); }
+                else if(s.rv > 2) { score += 30; reasons.push("Yüksek Hacim (2x+)"); }
+                else if(s.rv > 1.5) { score += 10; }
+
+                // 3. RSI Sweet Spot (Tavan öncesi genelde 55-75 arasıdır, 80+ riskli olabilir)
+                if(s.rsi >= 55 && s.rsi <= 75) { score += 20; reasons.push("Ideal RSI Bölgesi"); }
+                else if(s.rsi > 75) { score += 10; reasons.push("Aşırı Alım (Riskli)"); }
+
+                return { ...s, score, reasonText: reasons.join(", ") };
+            });
+        } else {
+            // --- GENEL AI ALGORİTMASI ---
+            scored = stocks.map(s => {
+                let score = 0;
+                let reasons = [];
+
+                // 1. RSI Momentum
+                if(s.rsi > 50 && s.rsi < 70) { score += 30; reasons.push("RSI 50-70 (Güçlü)"); }
+                else if(s.rsi >= 48 && s.rsi <= 50) { score += 20; reasons.push("RSI 50'yi zorluyor"); }
+                
+                // 2. Volume Spike
+                if(s.rv > 2) { score += 40; reasons.push("Hacim Patlaması (>2x)"); }
+                else if(s.rv > 1.5) { score += 25; reasons.push("Yüksek Hacim (>1.5x)"); }
+                
+                // 3. Trend Strength
+                if(s.adx > 30) { score += 20; reasons.push("Güçlü Trend (ADX>30)"); }
+                
+                // 4. Price Change
+                if(s.ch > 5) { score += 10; reasons.push("Fiyat +%5+"); }
+                
+                return { ...s, score, reasonText: reasons.join(", ") };
+            });
+        }
+
+        // Sort by Score Descending
+        scored.sort((a, b) => b.score - a.score);
+        const top10 = scored.slice(0, 10);
+
+        cnt.textContent = "TOP 10";
+        st.textContent = "· AI Puanlama Sistemi Aktif";
+
+        const fN=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
+        
+        let html = `<table class="res"><thead><tr>
+            <th>Sıra</th><th>AI Puanı</th><th>Sembol</th><th>Fiyat</th><th>Değ.</th><th>RSI</th><th>AI Neden Seçti?</th><th></th>
+        </tr></thead><tbody>`;
+        
+        top10.forEach((s, i) => {
+            let badgeColor = s.score > 80 ? "bg-green-500" : (s.score > 50 ? "bg-yellow-500" : "bg-gray-500");
+            html += `<tr>
+                <td class="text-center font-bold text-gray-500">#${i+1}</td>
+                <td><span class="${badgeColor} text-black px-2 py-0.5 rounded text-[10px] font-bold">${s.score} Puan</span></td>
+                <td><b class="text-white">${s.sym}</b></td>
+                <td>${fN.format(s.cl)}</td>
+                <td class="${s.ch>=0?'up':'dn'}">${s.ch.toFixed(2)}%</td>
+                <td>${s.rsi ? s.rsi.toFixed(1) : "-"}</td>
+                <td class="text-[10px] text-pink-300 italic max-w-[200px] truncate" title="${s.reasonText}">${s.reasonText || "Veri Yetersiz"}</td>
+                <td><a class="text-gray-500 hover:text-white" target="_blank" href="https://tr.tradingview.com/chart/?symbol=${encodeURIComponent("BIST:"+s.sym)}"><i class="fa-solid fa-arrow-up-right-from-square"></i></a></td>
+            </tr>`;
+        });
+        html += `</tbody></table>`;
+        box.innerHTML = html;
+
+    }, 800); // Fake processing delay for effect
+}
+
+/* otomatik yenileme */
+setInterval(()=>{ if(state.active&&document.visibilityState==='visible') load(state.active); },60000);
+
+activate(TABS[0].id);
+</script>
+</body>
+</html>

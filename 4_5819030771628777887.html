@@ -1,0 +1,2318 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MONEY TRADER - RSI, ANI HACIM, FIBO TRADE v2, CILGIN RSI &amp; AGENT LENS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            terminal: {
+              bg: '#080b10',
+              panel: '#0e131c',
+              card: '#121824',
+              border: '#1e293b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #080b10; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .live-dot { animation: pulseDot 1.6s infinite ease-in-out; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-terminal-bg text-slate-100 min-h-screen flex flex-col selection:bg-yellow-400 selection:text-slate-950">
+
+  <!-- TOP COMMAND BAR -->
+  <header class="sticky top-0 z-30 bg-terminal-panel/95 backdrop-blur border-b border-terminal-border px-4 py-2.5 shadow-lg">
+    <div class="max-w-[1720px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-black text-sm shadow">
+          MT
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-extrabold tracking-tight text-white text-sm sm:text-base">MONEY TRADER - RSI, ANI HACIM &amp; FIBO TRADE v2</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-lime-500/15 text-lime-300 border border-lime-500/30 font-bold">
+              CILGIN RSI (75/19)
+            </span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30 font-bold">
+              FIBO v2 + TOP 10
+            </span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span id="connStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-current live-dot"></span>
+              <span id="connStatusText">BAGLANTI HAZIRLANIYOR</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeframe Selector -->
+      <div class="flex items-center gap-1 bg-slate-950/90 p-1 rounded-lg border border-slate-800">
+        <button type="button" data-tf="1m" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">1m</button>
+        <button type="button" data-tf="3m" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">3m</button>
+        <button type="button" data-tf="5m" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">5m</button>
+        <button type="button" data-tf="15m" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition bg-yellow-400 text-slate-950 shadow-sm">15m</button>
+        <button type="button" data-tf="30m" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">30m</button>
+        <button type="button" data-tf="1h" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">1h</button>
+        <button type="button" data-tf="4h" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">4h</button>
+        <button type="button" data-tf="1d" class="tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white">1d</button>
+      </div>
+
+      <!-- Filters & Scan Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center bg-slate-950/90 p-0.5 rounded-lg border border-slate-800 text-[11px] font-mono">
+          <button type="button" data-exchange="ALL" class="ex-btn px-2.5 py-1 rounded-md bg-yellow-400 text-slate-950 font-bold transition">TUMU</button>
+          <button type="button" data-exchange="BINANCE" class="ex-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">BINANCE</button>
+          <button type="button" data-exchange="BYBIT" class="ex-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">BYBIT</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-slate-950/90 px-2.5 py-1 rounded-lg border border-slate-800 text-[11px] font-mono">
+          <button id="toggleAutoBtn" type="button" class="text-emerald-400 hover:text-emerald-300 font-bold pr-1.5 border-r border-slate-800">
+            OTO: ACIK
+          </button>
+          <span class="text-slate-400">Yenileme:</span>
+          <span id="countdownTimer" class="text-yellow-400 font-bold tabular-nums">60s</span>
+        </div>
+
+        <button id="toggleSettingsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono font-semibold border border-slate-700 transition">
+          AYARLAR
+        </button>
+
+        <button id="stopScanBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-mono font-extrabold shadow transition cursor-pointer">
+          DURDUR
+        </button>
+
+        <button id="manualScanBtn" type="button" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs font-mono font-extrabold shadow transition cursor-pointer">
+          <svg id="scanIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>SIMDI TARA</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="max-w-[1720px] mx-auto mt-2.5 pt-2.5 border-t border-slate-800/60 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-300">
+        <span class="px-2 py-0.5 rounded bg-lime-500/15 text-lime-300 border border-lime-500/30 font-bold">
+          CILGIN RSI: <span id="lblCilginHigh">75</span> / <span id="lblCilginLow">19</span> (EMA <span id="lblCilginEma">20</span> | SON MUM)
+        </span>
+        <span class="px-2 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30 font-bold">
+          FIBO v2 SON MUM: EN GUVENILIR 10 COIN
+        </span>
+        <span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 font-bold">
+          AGENT LENS: EN YUKSEK 5 SKOR
+        </span>
+        <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">
+          DUSUK RSI &lt; <span id="lblLowRsi">30</span>
+        </span>
+        <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold">
+          YUKSEK RSI &gt; <span id="lblHighRsi">80</span>
+        </span>
+        <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold">
+          ANI HACIM (SON MUM): <span id="lblVolMult">2.5</span>x | MIN MUM DEGISIMI: %<span id="lblMinPct">0.8</span>
+        </span>
+      </div>
+      <input id="searchInput" type="text" placeholder="Coin ara (orn: BTC, SOL, PEPE)..." class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1 text-xs font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-yellow-400/60 w-44 sm:w-56" />
+    </div>
+
+    <!-- SETTINGS DRAWER -->
+    <div id="settingsDrawer" class="hidden max-w-[1720px] mx-auto mt-3 pt-3 border-t border-slate-800">
+      <div class="bg-[#0d121b] border border-slate-800 rounded-xl p-4 shadow-2xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+          <div>
+            <h3 class="text-sm font-bold text-white">RSI, ANI HACIM, FIBO TRADE v2, CILGIN RSI &amp; AGENT LENS PARAMETRELERI</h3>
+            <p class="text-[11px] text-slate-400 font-mono">Cilgin RSI (90/20 Rejim &amp; Govde Kademe), Fibo v2 ve tarama esiklerini guncelleyebilirsiniz.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="resetSettingsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono font-semibold transition">
+              VARSAYILAN
+            </button>
+            <button id="applySettingsBtn" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-mono font-bold transition">
+              UYGULA VE TARA
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 text-xs">
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-lg p-3 space-y-2.5">
+            <div class="text-xs font-bold text-emerald-400 font-mono border-b border-slate-800 pb-1">1. Yuksek &amp; Dusuk RSI Esikleri</div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">RSI Periyodu</label>
+                <input id="cfg_rsiLen" type="number" min="2" max="50" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-emerald-400 text-[11px] mb-1">Dusuk RSI (&lt;)</label>
+                <input id="cfg_lowRsiMax" type="number" step="0.5" min="1" max="50" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-emerald-300 font-bold" />
+              </div>
+              <div>
+                <label class="block text-rose-400 text-[11px] mb-1">Yuksek RSI (&gt;)</label>
+                <input id="cfg_highRsiMin" type="number" step="0.5" min="50" max="99" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-rose-300 font-bold" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-lg p-3 space-y-2.5">
+            <div class="text-xs font-bold text-cyan-400 font-mono border-b border-slate-800 pb-1">2. Ani Alim / Satis Hacim Esikleri</div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-cyan-300 text-[11px] mb-1">Hacim Carpani (x)</label>
+                <input id="cfg_volSurgeMult" type="number" step="0.1" min="1.2" max="20" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-cyan-300 font-bold" />
+              </div>
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">Ortalama Mum</label>
+                <input id="cfg_volLookback" type="number" min="5" max="100" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-yellow-300 text-[11px] mb-1">Min. Mum (%)</label>
+                <input id="cfg_minCandlePct" type="number" step="0.1" min="0.1" max="20" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-yellow-300 font-bold" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/60 border border-lime-500/35 rounded-lg p-3 space-y-2.5">
+            <div class="text-xs font-bold text-lime-300 font-mono border-b border-slate-800 pb-1">3. Cilgin RSI Ayarlari (Son Mum)</div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <div>
+                <label class="block text-slate-400 text-[10px] mb-1">RSI Per.</label>
+                <input id="cfg_cilginRsiLen" type="number" min="2" max="50" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-rose-300 text-[10px] mb-1">Yuksek</label>
+                <input id="cfg_cilginHigh" type="number" step="1" min="50" max="99" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 font-mono text-rose-300 font-bold" />
+              </div>
+              <div>
+                <label class="block text-emerald-300 text-[10px] mb-1">Dusuk</label>
+                <input id="cfg_cilginLow" type="number" step="1" min="1" max="50" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 font-mono text-emerald-300 font-bold" />
+              </div>
+              <div>
+                <label class="block text-cyan-300 text-[10px] mb-1">Trend EMA</label>
+                <input id="cfg_cilginEmaLen" type="number" min="2" max="200" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 font-mono text-cyan-300 font-bold" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/60 border border-fuchsia-500/30 rounded-lg p-3 space-y-2.5">
+            <div class="text-xs font-bold text-fuchsia-300 font-mono border-b border-slate-800 pb-1">4. Fibo Trade v2 &amp; Agent Lens</div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">Fibo Lookback</label>
+                <input id="cfg_fiboLookback" type="number" min="50" max="500" step="10" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-400 text-[11px] mb-1">Fibo Tol. (%)</label>
+                <input id="cfg_fiboTolPct" type="number" step="0.1" min="0.1" max="5" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-white" />
+              </div>
+              <div>
+                <label class="block text-amber-300 text-[11px] mb-1">Limit (0=Tumu)</label>
+                <input id="cfg_maxSymbolsPerEx" type="number" min="0" max="2000" step="10" class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-amber-300 font-bold" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                <input id="cfg_blockHighVol" type="checkbox" class="rounded bg-slate-950 border-slate-700 text-purple-400" />
+                <span>HIGH_VOLATILITY alt siraya</span>
+              </label>
+              <label class="flex items-center gap-2 text-[11px] text-fuchsia-300 cursor-pointer">
+                <input id="cfg_fiboUseEma" type="checkbox" class="rounded bg-slate-950 border-slate-700 text-fuchsia-400" />
+                <span>EMA50 Trend Filtresi</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="progressContainer" class="max-w-[1720px] mx-auto mt-2.5">
+      <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1">
+        <span id="progressStatus">Borsa sembol listeleri cekiliyor...</span>
+        <span id="progressCount" class="text-yellow-400 font-semibold">0 / 0</span>
+      </div>
+      <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-yellow-400 via-amber-400 to-emerald-400 transition-all duration-150" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1720px] w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- KPI CARDS -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+      <div class="bg-terminal-card border-2 border-lime-500/50 rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-lime-300 uppercase font-bold">Cilgin RSI (Son Mum)</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpiCilginRsiCount" class="text-2xl font-extrabold font-mono text-lime-300 tabular-nums">0</span>
+          <span id="kpiCilginRsiTop" class="text-[10px] font-mono text-lime-200/85 truncate max-w-[90px]">-</span>
+        </div>
+      </div>
+
+      <div class="bg-terminal-card border-2 border-fuchsia-500/50 rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-fuchsia-300 uppercase font-bold">Fibo v2 Son Mum</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpiFiboSignalCount" class="text-2xl font-extrabold font-mono text-fuchsia-300 tabular-nums">0</span>
+          <span id="kpiFiboTopCoin" class="text-[10px] font-mono text-fuchsia-200/85 truncate max-w-[95px]">-</span>
+        </div>
+      </div>
+
+      <div class="bg-terminal-card border border-emerald-500/40 rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-emerald-400 uppercase font-bold">Dusuk RSI</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpiLowRsiCount" class="text-2xl font-extrabold font-mono text-emerald-400 tabular-nums">0</span>
+          <span id="kpiLowRsiTag" class="text-[10px] font-mono text-emerald-300/80">RSI &lt; 30</span>
+        </div>
+      </div>
+
+      <div class="bg-terminal-card border border-rose-500/40 rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-rose-400 uppercase font-bold">Yuksek RSI</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpiHighRsiCount" class="text-2xl font-extrabold font-mono text-rose-400 tabular-nums">0</span>
+          <span id="kpiHighRsiTag" class="text-[10px] font-mono text-rose-300/80">RSI &gt; 80</span>
+        </div>
+      </div>
+
+      <div class="bg-terminal-card border border-cyan-500/40 rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-cyan-400 uppercase font-bold">Ani Alim Hacim Artisi</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpiBuyVolCount" class="text-2xl font-extrabold font-mono text-cyan-400 tabular-nums">0</span>
+          <span class="text-[10px] font-mono text-cyan-300/80">SON MUM ALIM</span>
+        </div>
+      </div>
+
+      <div class="bg-terminal-card border border-amber-500/40 rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-amber-400 uppercase font-bold">Ani Satis Hacim Artisi</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpiSellVolCount" class="text-2xl font-extrabold font-mono text-amber-400 tabular-nums">0</span>
+          <span class="text-[10px] font-mono text-amber-300/80">SON MUM SATIS</span>
+        </div>
+      </div>
+
+      <div class="bg-terminal-card border border-terminal-border rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-slate-400 uppercase">Taranan / Saat</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpiScanned" class="text-base font-bold font-mono text-white tabular-nums">0</span>
+          <span id="kpiLastUpdate" class="text-xs font-mono text-yellow-400">--:--:--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CILGIN RSI - SON MUM SINYALLERI -->
+    <section id="cilginRsiSection" class="bg-terminal-card border-2 border-lime-500/55 rounded-xl overflow-hidden shadow-2xl shadow-lime-500/10">
+      <div class="px-4 py-3.5 bg-gradient-to-r from-lime-950/65 via-emerald-950/45 to-terminal-panel border-b border-lime-500/35 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-lime-400 live-dot"></span>
+          <h2 class="text-sm font-extrabold text-lime-300 tracking-wide">
+            CILGIN RSI - SON MUM SINYALLERI
+            <span id="cilginRsiMeta" class="text-xs font-mono text-lime-200/80 font-normal">(RSI 14 | Esik 75/19 | EMA 20 | Yalnizca Son Mum)</span>
+          </h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="cilginRsiBadge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-extrabold bg-lime-400 text-slate-950">
+            0 Sinyal
+          </span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[380px] overflow-y-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800/90 text-[11px] font-mono uppercase text-lime-200/85 bg-slate-950/55">
+              <th class="py-2.5 px-3">#</th>
+              <th class="py-2.5 px-3">Borsa / Coin</th>
+              <th class="py-2.5 px-3">Sinyal</th>
+              <th class="py-2.5 px-3 text-center">RSI</th>
+              <th class="py-2.5 px-3 text-center">EMA Trend</th>
+              <th class="py-2.5 px-3 text-right">Fiyat</th>
+              <th class="py-2.5 px-3">Tetik / Govde Notu</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Mum Zamani</th>
+            </tr>
+          </thead>
+          <tbody id="cilginRsiTableBody" class="divide-y divide-slate-800/50 text-xs font-mono">
+            <tr>
+              <td colspan="8" class="py-8 text-center text-slate-400">
+                Son mumda Cilgin RSI sinyali ureten coinler taraniyor...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FIBO TRADE v2 - SON MUMDA SINYAL VEREN EN GUVENILIR 10 COIN -->
+    <section id="fiboTop10Section" class="bg-terminal-card border-2 border-fuchsia-500/55 rounded-xl overflow-hidden shadow-2xl shadow-fuchsia-500/10">
+      <div class="px-4 py-3.5 bg-gradient-to-r from-fuchsia-950/70 via-purple-950/45 to-terminal-panel border-b border-fuchsia-500/35 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-400 live-dot"></span>
+          <h2 class="text-sm font-extrabold text-fuchsia-300 tracking-wide">
+            FIBO TRADE v2 - SON MUMDA SINYAL VEREN EN GUVENILIR 10 COIN
+            <span id="fiboTop10Meta" class="text-xs font-mono text-fuchsia-200/80 font-normal">(DIPTEN AL / TEPEDEN SAT / KIRILIM AL-SAT | Fake Filtreli)</span>
+          </h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="fiboTop10Badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-extrabold bg-fuchsia-400 text-slate-950">
+            TOP 10 COIN
+          </span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800/90 text-[11px] font-mono uppercase text-fuchsia-200/85 bg-slate-950/55">
+              <th class="py-2.5 px-3">#</th>
+              <th class="py-2.5 px-3">Borsa / Coin</th>
+              <th class="py-2.5 px-3">Sinyal Turu</th>
+              <th class="py-2.5 px-3 text-center">Guven Skoru</th>
+              <th class="py-2.5 px-3 text-center">Hacim</th>
+              <th class="py-2.5 px-3 text-center">RSI</th>
+              <th class="py-2.5 px-3 text-right">Fiyat</th>
+              <th class="py-2.5 px-3">Filtre &amp; Analiz Notu</th>
+            </tr>
+          </thead>
+          <tbody id="fiboTop10Body" class="divide-y divide-slate-800/50 text-xs font-mono">
+            <tr>
+              <td colspan="8" class="py-8 text-center text-slate-400">
+                Son mumda Fibo Trade v2 sinyali ureten coinler taraniyor...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- AI AGENT LENS - EN YUKSEK PUANLI 5 COIN & TAHMINLER -->
+    <section id="agentLensTop5Section" class="bg-terminal-card border-2 border-purple-500/50 rounded-xl overflow-hidden shadow-2xl shadow-purple-500/5">
+      <div class="px-4 py-3.5 bg-gradient-to-r from-purple-950/65 via-indigo-950/40 to-terminal-panel border-b border-purple-500/35 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-purple-400 live-dot"></span>
+          <h2 class="text-sm font-extrabold text-purple-300 tracking-wide">
+            AI AGENT LENS - EN YUKSEK PUANLI 5 COIN &amp; TAHMINLER
+            <span id="lensTop5Meta" class="text-xs font-mono text-purple-200/80 font-normal">(ai-agent-lens/v1 | 5 Faktor Skor + 1.5R / 3.0R)</span>
+          </h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="copyTop5JsonBtn" type="button" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/40 transition">
+            TOP 5 JSON KOPYALA
+          </button>
+          <span id="lensTop5Badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-extrabold bg-purple-400 text-slate-950">
+            TOP 5 COIN
+          </span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800/90 text-[11px] font-mono uppercase text-purple-200/85 bg-slate-950/55">
+              <th class="py-2.5 px-3">#</th>
+              <th class="py-2.5 px-3">Borsa / Coin</th>
+              <th class="py-2.5 px-3">Tahmin / Rejim</th>
+              <th class="py-2.5 px-3 text-center">Skor</th>
+              <th class="py-2.5 px-3 text-right">Giris</th>
+              <th class="py-2.5 px-3 text-right">TP1 (1.5R)</th>
+              <th class="py-2.5 px-3 text-right">TP2 (3.0R)</th>
+              <th class="py-2.5 px-3 text-right">Stop (SL)</th>
+              <th class="py-2.5 px-3">Ajan Okumasi &amp; Gecersizlik</th>
+            </tr>
+          </thead>
+          <tbody id="agentLensTop5Body" class="divide-y divide-slate-800/50 text-xs font-mono">
+            <tr>
+              <td colspan="9" class="py-8 text-center text-slate-400">
+                AI Agent Lens paketleri analiz ediliyor...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ROW 1: ANI ALIM HACIM ARTISI & ANI SATIS HACIM ARTISI -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- ANI ALIM HACIM ARTISI -->
+      <section class="xl:col-span-6 bg-terminal-card border-2 border-cyan-500/45 rounded-xl overflow-hidden shadow-xl">
+        <div class="px-4 py-3 bg-gradient-to-r from-cyan-950/60 to-terminal-panel border-b border-cyan-500/30 flex items-center justify-between">
+          <h2 id="buyVolTitle" class="text-sm font-extrabold text-cyan-300 tracking-wide">
+            ANI ALIM HACIM ARTISI <span class="text-xs font-mono text-cyan-200/80 font-normal">(2.5x+ Hacim &amp; Yesil Son Mum)</span>
+          </h2>
+          <span id="buyVolBadge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-extrabold bg-cyan-400 text-slate-950">
+            0 Coin
+          </span>
+        </div>
+        <div class="overflow-x-auto max-h-[440px] overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800/90 text-[11px] font-mono uppercase text-slate-400 bg-slate-950/50">
+                <th class="py-2.5 px-3">#</th>
+                <th class="py-2.5 px-3">Borsa / Coin</th>
+                <th class="py-2.5 px-3 text-center text-cyan-300">Hacim Artisi</th>
+                <th class="py-2.5 px-3 text-right text-cyan-200">Alim Miktari</th>
+                <th class="py-2.5 px-3 text-center text-emerald-300">50 Mum Ort. Fark</th>
+                <th class="py-2.5 px-3 text-center text-emerald-400">Mum Deg.%</th>
+                <th class="py-2.5 px-3 text-center">RSI</th>
+                <th class="py-2.5 px-3 text-right">Fiyat</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Zaman</th>
+              </tr>
+            </thead>
+            <tbody id="buyVolTableBody" class="divide-y divide-slate-800/50 text-xs font-mono">
+              <tr><td colspan="9" class="py-8 text-center text-slate-500">Son mum ani alim hacim artislari taraniyor...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ANI SATIS HACIM ARTISI -->
+      <section class="xl:col-span-6 bg-terminal-card border-2 border-amber-500/45 rounded-xl overflow-hidden shadow-xl">
+        <div class="px-4 py-3 bg-gradient-to-r from-amber-950/60 to-terminal-panel border-b border-amber-500/30 flex items-center justify-between">
+          <h2 id="sellVolTitle" class="text-sm font-extrabold text-amber-300 tracking-wide">
+            ANI SATIS HACIM ARTISI <span class="text-xs font-mono text-amber-200/80 font-normal">(2.5x+ Hacim &amp; Kirmizi Son Mum)</span>
+          </h2>
+          <span id="sellVolBadge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-extrabold bg-amber-400 text-slate-950">
+            0 Coin
+          </span>
+        </div>
+        <div class="overflow-x-auto max-h-[440px] overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800/90 text-[11px] font-mono uppercase text-slate-400 bg-slate-950/50">
+                <th class="py-2.5 px-3">#</th>
+                <th class="py-2.5 px-3">Borsa / Coin</th>
+                <th class="py-2.5 px-3 text-center text-amber-300">Hacim Artisi</th>
+                <th class="py-2.5 px-3 text-right text-amber-200">Satis Miktari</th>
+                <th class="py-2.5 px-3 text-center text-amber-300">50 Mum Ort. Fark</th>
+                <th class="py-2.5 px-3 text-center text-rose-400">Mum Deg.%</th>
+                <th class="py-2.5 px-3 text-center">RSI</th>
+                <th class="py-2.5 px-3 text-right">Fiyat</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Zaman</th>
+              </tr>
+            </thead>
+            <tbody id="sellVolTableBody" class="divide-y divide-slate-800/50 text-xs font-mono">
+              <tr><td colspan="9" class="py-8 text-center text-slate-500">Son mum ani satis hacim artislari taraniyor...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ROW 2: DUSUK RSI & YUKSEK RSI -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- DUSUK RSI LISTESI -->
+      <section class="xl:col-span-6 bg-terminal-card border-2 border-emerald-500/45 rounded-xl overflow-hidden shadow-xl">
+        <div class="px-4 py-3 bg-gradient-to-r from-emerald-950/60 to-terminal-panel border-b border-emerald-500/30 flex items-center justify-between">
+          <h2 id="lowRsiTitle" class="text-sm font-extrabold text-emerald-400 tracking-wide">
+            DUSUK RSI LISTESI <span class="text-xs font-mono text-emerald-200/80 font-normal">(RSI &lt; 30)</span>
+          </h2>
+          <span id="lowRsiBadge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-extrabold bg-emerald-500 text-slate-950">
+            0 Coin
+          </span>
+        </div>
+        <div class="overflow-x-auto max-h-[440px] overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800/90 text-[11px] font-mono uppercase text-slate-400 bg-slate-950/50">
+                <th class="py-2.5 px-3">#</th>
+                <th class="py-2.5 px-3">Borsa / Coin</th>
+                <th class="py-2.5 px-3 text-center text-emerald-400">RSI</th>
+                <th class="py-2.5 px-3 text-center">Hacim Orani</th>
+                <th class="py-2.5 px-3 text-center">Mum Deg.%</th>
+                <th class="py-2.5 px-3 text-right">Fiyat</th>
+              </tr>
+            </thead>
+            <tbody id="lowRsiTableBody" class="divide-y divide-slate-800/50 text-xs font-mono">
+              <tr><td colspan="6" class="py-8 text-center text-slate-500">Dusuk RSI coinler taraniyor...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- YUKSEK RSI LISTESI -->
+      <section class="xl:col-span-6 bg-terminal-card border-2 border-rose-500/45 rounded-xl overflow-hidden shadow-xl">
+        <div class="px-4 py-3 bg-gradient-to-r from-rose-950/60 to-terminal-panel border-b border-rose-500/30 flex items-center justify-between">
+          <h2 id="highRsiTitle" class="text-sm font-extrabold text-rose-400 tracking-wide">
+            YUKSEK RSI LISTESI <span class="text-xs font-mono text-rose-200/80 font-normal">(RSI &gt; 80)</span>
+          </h2>
+          <span id="highRsiBadge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-extrabold bg-rose-500 text-white">
+            0 Coin
+          </span>
+        </div>
+        <div class="overflow-x-auto max-h-[440px] overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800/90 text-[11px] font-mono uppercase text-slate-400 bg-slate-950/50">
+                <th class="py-2.5 px-3">#</th>
+                <th class="py-2.5 px-3">Borsa / Coin</th>
+                <th class="py-2.5 px-3 text-center text-rose-400">RSI</th>
+                <th class="py-2.5 px-3 text-center">Hacim Orani</th>
+                <th class="py-2.5 px-3 text-center">Mum Deg.%</th>
+                <th class="py-2.5 px-3 text-right">Fiyat</th>
+              </tr>
+            </thead>
+            <tbody id="highRsiTableBody" class="divide-y divide-slate-800/50 text-xs font-mono">
+              <tr><td colspan="6" class="py-8 text-center text-slate-500">Yuksek RSI coinler taraniyor...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    // Yalnizca en son mum (barsAgo === 0) icin ani hacim taramasi yapilir
+    const MAX_VOL_BARS_AGO = 0;
+    const KLINE_FETCH_LIMIT = 400;
+
+    // Gorseldeki ayarlar: RSI Periyodu = 14, Yuksek Esik = 75, Dusuk Esik = 19, Trend EMA = 20
+    const DEFAULT_CONFIG = {
+      timeframe: '15m',
+      rsiLen: 14,
+      lowRsiMax: 30.0,
+      highRsiMin: 80.0,
+      volSurgeMult: 2.5,
+      volLookback: 20,
+      minCandlePct: 0.8,
+      atrStopMult: 1.5,
+      tp2RMult: 3.0,
+      maxSymbolsPerEx: 0,
+      blockHighVol: true,
+      cilginRsiLen: 14,
+      cilginHigh: 75.0,
+      cilginLow: 19.0,
+      cilginEmaLen: 20,
+      cilginPivLen: 3,
+      cilginMinSame: 5,
+      cilginMinOpp: 2,
+      fiboLookback: 200,
+      fiboMinBarArasi: 30,
+      fiboTolPct: 1.0,
+      fiboUseEma: true,
+      fiboEmaLen: 50,
+      fiboVolMult: 1.5,
+      fiboBodyMult: 1.2,
+      fiboRsiHigh: 70,
+      fiboRsiLow: 30,
+      fiboMinMovePct: 2.0,
+      fiboBoLen: 20,
+      fiboBoBufPct: 0.5,
+      fiboBoVolMult: 2.0,
+      fiboBoMinBars: 5,
+      fiboRsiBull: 60,
+      fiboRsiBear: 40
+    };
+
+    const TF_MAP = {
+      '1m':  { binance: '1m',  bybit: '1' },
+      '3m':  { binance: '3m',  bybit: '3' },
+      '5m':  { binance: '5m',  bybit: '5' },
+      '15m': { binance: '15m', bybit: '15' },
+      '30m': { binance: '30m', bybit: '30' },
+      '1h':  { binance: '1h',  bybit: '60' },
+      '4h':  { binance: '4h',  bybit: '240' },
+      '1d':  { binance: '1d',  bybit: 'D' }
+    };
+
+    let CONFIG = { ...DEFAULT_CONFIG };
+
+    const STATE = {
+      lensPackets: {},
+      latestTop5: [],
+      cilginRsiSignals: [],
+      fiboSignals: [],
+      lowRsiList: [],
+      highRsiList: [],
+      buyVolList: [],
+      sellVolList: [],
+      exchangeFilter: 'ALL',
+      searchQuery: '',
+      isScanning: false,
+      abortScan: false,
+      scanSessionId: 0,
+      autoRefresh: true,
+      countdown: 60,
+      scannedCounts: { binance: 0, bybit: 0 },
+      preferredTransport: 'DIRECT',
+      workingProxyIdx: 0
+    };
+
+    const BINANCE_DOMAINS = [
+      'https://fapi.binance.com',
+      'https://fapi1.binance.com',
+      'https://fapi2.binance.com',
+      'https://fapi3.binance.com'
+    ];
+    const BYBIT_DOMAINS = [
+      'https://api.bybit.com',
+      'https://api.bytick.com'
+    ];
+    const CORS_PROXIES = [
+      (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+      (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+      (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`
+    ];
+    const FALLBACK_SYMBOLS = [
+      'BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','DOGEUSDT','ADAUSDT','AVAXUSDT',
+      'LINKUSDT','DOTUSDT','TRXUSDT','LTCUSDT','BCHUSDT','ATOMUSDT','UNIUSDT','NEARUSDT',
+      'APTUSDT','ARBUSDT','OPUSDT','INJUSDT','SUIUSDT','SEIUSDT','TIAUSDT','PEPEUSDT',
+      'WIFUSDT','AAVEUSDT','LDOUSDT','RUNEUSDT','ALGOUSDT','ICPUSDT','HBARUSDT','GRTUSDT',
+      'STXUSDT','IMXUSDT','WLDUSDT','PYTHUSDT','JUPUSDT','ENAUSDT','TAOUSDT','TONUSDT'
+    ];
+
+    let activeBinanceBase = BINANCE_DOMAINS[0];
+    let activeBybitBase = BYBIT_DOMAINS[0];
+
+    const yieldToMain = () => new Promise(resolve => setTimeout(resolve, 0));
+
+    function setConnBadge(mode, text) {
+      const badge = document.getElementById('connStatusBadge');
+      const label = document.getElementById('connStatusText');
+      if (!badge || !label) return;
+      label.textContent = text;
+      if (mode === 'OK') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+      } else if (mode === 'TUNNEL') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30';
+      }
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = 3500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: 'no-store', credentials: 'omit' });
+        clearTimeout(timer);
+        return res;
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    async function fetchJsonMultiRoute(targetUrl) {
+      if (STATE.abortScan) return null;
+
+      if (STATE.preferredTransport === 'DIRECT') {
+        try {
+          const res = await fetchWithTimeout(targetUrl, 3200);
+          if (res.ok) return await res.json();
+        } catch (_) {
+          STATE.preferredTransport = 'PROXY';
+          setConnBadge('TUNNEL', 'CORS TUNEL AKTIF');
+        }
+      }
+
+      for (let attempt = 0; attempt < CORS_PROXIES.length; attempt++) {
+        if (STATE.abortScan) return null;
+        const pIdx = (STATE.workingProxyIdx + attempt) % CORS_PROXIES.length;
+        try {
+          const pRes = await fetchWithTimeout(CORS_PROXIES[pIdx](targetUrl), 4000);
+          if (!pRes.ok) continue;
+          const text = await pRes.text();
+          const parsed = JSON.parse(text);
+          STATE.workingProxyIdx = pIdx;
+          if (parsed && typeof parsed.contents === 'string') return JSON.parse(parsed.contents);
+          if (parsed) return parsed;
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    async function fetchBinanceSymbols() {
+      const [infoData, tickerData] = await Promise.all([
+        fetchJsonMultiRoute(`${activeBinanceBase}/fapi/v1/exchangeInfo`).catch(() => null),
+        fetchJsonMultiRoute(`${activeBinanceBase}/fapi/v1/ticker/24hr`).catch(() => null)
+      ]);
+
+      if (infoData && Array.isArray(infoData.symbols)) {
+        const validSet = new Set(
+          infoData.symbols
+            .filter(s => (s.contractType === 'PERPETUAL' || s.contractType === 'TRADIFI_PERPETUAL') && s.quoteAsset === 'USDT' && s.status === 'TRADING')
+            .map(s => s.symbol)
+        );
+
+        if (Array.isArray(tickerData) && tickerData.length > 0) {
+          const sorted = tickerData
+            .filter(t => validSet.has(t.symbol))
+            .sort((a, b) => parseFloat(b.quoteVolume || 0) - parseFloat(a.quoteVolume || 0))
+            .map(t => t.symbol);
+          const seen = new Set(sorted);
+          for (const s of validSet) {
+            if (!seen.has(s)) sorted.push(s);
+          }
+          if (sorted.length > 0) {
+            return CONFIG.maxSymbolsPerEx > 0 ? sorted.slice(0, CONFIG.maxSymbolsPerEx) : sorted;
+          }
+        }
+
+        const list = Array.from(validSet);
+        if (list.length > 0) {
+          return CONFIG.maxSymbolsPerEx > 0 ? list.slice(0, CONFIG.maxSymbolsPerEx) : list;
+        }
+      }
+      return FALLBACK_SYMBOLS;
+    }
+
+    async function fetchBybitSymbols() {
+      const [infoData, tickerData] = await Promise.all([
+        fetchJsonMultiRoute(`${activeBybitBase}/v5/market/instruments-info?category=linear&limit=1000`).catch(() => null),
+        fetchJsonMultiRoute(`${activeBybitBase}/v5/market/tickers?category=linear`).catch(() => null)
+      ]);
+
+      const list = infoData?.result?.list || [];
+      if (Array.isArray(list) && list.length > 0) {
+        const validSet = new Set(
+          list
+            .filter(s => s.quoteCoin === 'USDT' && s.status === 'Trading' && s.contractType === 'LinearPerpetual')
+            .map(s => s.symbol)
+        );
+
+        const tList = tickerData?.result?.list || [];
+        if (Array.isArray(tList) && tList.length > 0) {
+          const sorted = tList
+            .filter(t => validSet.has(t.symbol))
+            .sort((a, b) => parseFloat(b.turnover24h || 0) - parseFloat(a.turnover24h || 0))
+            .map(t => t.symbol);
+          const seen = new Set(sorted);
+          for (const s of validSet) {
+            if (!seen.has(s)) sorted.push(s);
+          }
+          if (sorted.length > 0) {
+            return CONFIG.maxSymbolsPerEx > 0 ? sorted.slice(0, CONFIG.maxSymbolsPerEx) : sorted;
+          }
+        }
+
+        const syms = Array.from(validSet);
+        if (syms.length > 0) {
+          return CONFIG.maxSymbolsPerEx > 0 ? syms.slice(0, CONFIG.maxSymbolsPerEx) : syms;
+        }
+      }
+      return FALLBACK_SYMBOLS;
+    }
+
+    async function fetchBinanceKlines(symbol) {
+      const interval = TF_MAP[CONFIG.timeframe]?.binance || '15m';
+      const raw = await fetchJsonMultiRoute(`${activeBinanceBase}/fapi/v1/klines?symbol=${symbol}&interval=${interval}&limit=${KLINE_FETCH_LIMIT}`);
+      if (!Array.isArray(raw) || raw.length === 0) return null;
+      return raw.map(r => {
+        const close = parseFloat(r[4]);
+        const volume = parseFloat(r[5]);
+        const quoteVol = parseFloat(r[7]);
+        return {
+          time: Number(r[0]),
+          open: parseFloat(r[1]),
+          high: parseFloat(r[2]),
+          low: parseFloat(r[3]),
+          close,
+          volume,
+          quoteVolume: (!isNaN(quoteVol) && quoteVol > 0) ? quoteVol : (volume * close)
+        };
+      });
+    }
+
+    async function fetchBybitKlines(symbol) {
+      const interval = TF_MAP[CONFIG.timeframe]?.bybit || '15';
+      const data = await fetchJsonMultiRoute(`${activeBybitBase}/v5/market/kline?category=linear&symbol=${symbol}&interval=${interval}&limit=${KLINE_FETCH_LIMIT}`);
+      const list = data?.result?.list || [];
+      if (!Array.isArray(list) || list.length === 0) return null;
+      return [...list].reverse().map(r => {
+        const close = parseFloat(r[4]);
+        const volume = parseFloat(r[5]);
+        const turnover = parseFloat(r[6]);
+        return {
+          time: Number(r[0]),
+          open: parseFloat(r[1]),
+          high: parseFloat(r[2]),
+          low: parseFloat(r[3]),
+          close,
+          volume,
+          quoteVolume: (!isNaN(turnover) && turnover > 0) ? turnover : (volume * close)
+        };
+      });
+    }
+
+    function formatPrice(val) {
+      if (val === null || val === undefined || isNaN(val)) return '-';
+      if (val >= 1000) return val.toFixed(2);
+      if (val >= 10) return val.toFixed(3);
+      if (val >= 1) return val.toFixed(4);
+      if (val >= 0.01) return val.toFixed(5);
+      return val.toFixed(7);
+    }
+
+    function formatVolumeAmount(val) {
+      if (val === null || val === undefined || isNaN(val)) return '-';
+      if (val >= 1e9) return `${(val / 1e9).toFixed(2)}B$`;
+      if (val >= 1e6) return `${(val / 1e6).toFixed(2)}M$`;
+      if (val >= 1e3) return `${(val / 1e3).toFixed(1)}K$`;
+      return `${val.toFixed(0)}$`;
+    }
+
+    function formatBarAgeLabel(barsAgo) {
+      if (barsAgo === 0) return 'Son Mum';
+      if (barsAgo === 1) return '1 Mum Once';
+      return `${barsAgo} Mum Once`;
+    }
+
+    function formatBarClock(ts) {
+      if (!ts) return 'Son Mum';
+      try {
+        return new Date(ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      } catch (_) {
+        return 'Son Mum';
+      }
+    }
+
+    function calcEMA(src, period) {
+      const out = new Array(src.length).fill(NaN);
+      const k = 2 / (period + 1);
+      let ema = NaN;
+      for (let i = 0; i < src.length; i++) {
+        const v = src[i];
+        if (isNaN(v)) continue;
+        ema = isNaN(ema) ? v : (v * k + ema * (1 - k));
+        out[i] = ema;
+      }
+      return out;
+    }
+
+    function calcSMA(src, period) {
+      const len = Math.max(1, parseInt(period, 10) || 20);
+      const out = new Array(src.length).fill(NaN);
+      let sum = 0;
+      for (let i = 0; i < src.length; i++) {
+        sum += (isFinite(src[i]) ? src[i] : 0);
+        if (i >= len) {
+          sum -= (isFinite(src[i - len]) ? src[i - len] : 0);
+        }
+        if (i >= len - 1) {
+          out[i] = sum / len;
+        }
+      }
+      return out;
+    }
+
+    function calcMACD(closes) {
+      const ema12 = calcEMA(closes, 12);
+      const ema26 = calcEMA(closes, 26);
+      const macdLine = closes.map((_, i) => (!isNaN(ema12[i]) && !isNaN(ema26[i])) ? ema12[i] - ema26[i] : NaN);
+      const signalLine = calcEMA(macdLine.map(v => isNaN(v) ? 0 : v), 9);
+      const hist = macdLine.map((v, i) => (!isNaN(v) && !isNaN(signalLine[i])) ? v - signalLine[i] : NaN);
+      return { macdLine, signalLine, hist };
+    }
+
+    function calcRMA(src, length) {
+      const len = Math.max(1, parseInt(length, 10) || 14);
+      const rma = new Array(src.length).fill(NaN);
+      let sum = 0;
+      let count = 0;
+      let prevRma = NaN;
+      for (let i = 0; i < src.length; i++) {
+        const v = src[i];
+        if (typeof v !== 'number' || !isFinite(v)) continue;
+        if (count < len) {
+          sum += v;
+          count++;
+          if (count === len) {
+            prevRma = sum / len;
+            rma[i] = prevRma;
+          }
+        } else {
+          prevRma = (prevRma * (len - 1) + v) / len;
+          rma[i] = prevRma;
+        }
+      }
+      return rma;
+    }
+
+    function calcRSI(closes, rsiLen) {
+      const period = Math.max(1, parseInt(rsiLen, 10) || 14);
+      const len = closes.length;
+      const gains = new Array(len).fill(NaN);
+      const losses = new Array(len).fill(NaN);
+      for (let i = 1; i < len; i++) {
+        if (typeof closes[i] !== 'number' || typeof closes[i - 1] !== 'number' || !isFinite(closes[i]) || !isFinite(closes[i - 1])) {
+          continue;
+        }
+        const chg = closes[i] - closes[i - 1];
+        gains[i] = chg > 0 ? chg : 0;
+        losses[i] = chg < 0 ? -chg : 0;
+      }
+      const avgGain = calcRMA(gains, period);
+      const avgLoss = calcRMA(losses, period);
+      const rsi = new Array(len).fill(NaN);
+      for (let i = 0; i < len; i++) {
+        if (!isNaN(avgGain[i]) && !isNaN(avgLoss[i])) {
+          if (avgGain[i] === 0 && avgLoss[i] === 0) {
+            rsi[i] = 50;
+          } else if (avgLoss[i] === 0) {
+            rsi[i] = 100;
+          } else if (avgGain[i] === 0) {
+            rsi[i] = 0;
+          } else {
+            const rs = avgGain[i] / avgLoss[i];
+            rsi[i] = 100 - (100 / (1 + rs));
+          }
+        }
+      }
+      return rsi;
+    }
+
+    function calcPivotHighSeries(src, leftLen, rightLen) {
+      const n = src.length;
+      const out = new Array(n).fill(NaN);
+      for (let i = leftLen; i < n - rightLen; i++) {
+        const val = src[i];
+        if (!isFinite(val)) continue;
+        let isPivot = true;
+        for (let k = i - leftLen; k <= i + rightLen; k++) {
+          if (k === i) continue;
+          if (!isFinite(src[k]) || src[k] >= val) {
+            isPivot = false;
+            break;
+          }
+        }
+        if (isPivot) {
+          out[i + rightLen] = val;
+        }
+      }
+      return out;
+    }
+
+    function calcPivotLowSeries(src, leftLen, rightLen) {
+      const n = src.length;
+      const out = new Array(n).fill(NaN);
+      for (let i = leftLen; i < n - rightLen; i++) {
+        const val = src[i];
+        if (!isFinite(val)) continue;
+        let isPivot = true;
+        for (let k = i - leftLen; k <= i + rightLen; k++) {
+          if (k === i) continue;
+          if (!isFinite(src[k]) || src[k] <= val) {
+            isPivot = false;
+            break;
+          }
+        }
+        if (isPivot) {
+          out[i + rightLen] = val;
+        }
+      }
+      return out;
+    }
+
+    function calcLowestSeries(src, len) {
+      const n = src.length;
+      const out = new Array(n).fill(NaN);
+      for (let i = 0; i < n; i++) {
+        const start = Math.max(0, i - len + 1);
+        let minV = Infinity;
+        for (let k = start; k <= i; k++) {
+          if (isFinite(src[k]) && src[k] < minV) minV = src[k];
+        }
+        if (isFinite(minV)) out[i] = minV;
+      }
+      return out;
+    }
+
+    // CILGIN RSI (RSI 90/20 Rejim & Govde Kademe) - Yalnizca SON MUM (i === n - 1) sinyallerini dondurur
+    function evaluateCilginRsiLastBar(exchange, symbol, bars, opens, highs, lows, closes) {
+      const n = closes.length;
+      const pivLen = Math.max(2, parseInt(CONFIG.cilginPivLen, 10) || 3);
+      if (n < Math.max(pivLen * 2 + 6, 30)) return null;
+
+      const cRsiLen = Math.max(2, parseInt(CONFIG.cilginRsiLen, 10) || 14);
+      const extHigh = parseFloat(CONFIG.cilginHigh) || 75.0;
+      const extLow = parseFloat(CONFIG.cilginLow) || 19.0;
+      const emaLen = Math.max(2, parseInt(CONFIG.cilginEmaLen, 10) || 20);
+      const minSame = Math.max(1, parseInt(CONFIG.cilginMinSame, 10) || 5);
+      const minOpp = Math.max(0, parseInt(CONFIG.cilginMinOpp, 10) || 2);
+
+      const rsiArr = calcRSI(closes, cRsiLen);
+      const emaArr = calcEMA(closes, emaLen);
+      const bodyTops = closes.map((c, idx) => Math.max(opens[idx], c));
+      const bodyBots = closes.map((c, idx) => Math.min(opens[idx], c));
+      const pBodyHighs = calcPivotHighSeries(bodyTops, pivLen, pivLen);
+      const pBodyLows = calcPivotLowSeries(bodyBots, pivLen, pivLen);
+      const lowest4Rsi = calcLowestSeries(rsiArr, 4);
+
+      let lastRes = NaN;
+      let lastSup = NaN;
+      let lastResSigBar = NaN;
+      let lastSupSigBar = NaN;
+      let lastAlBar = NaN;
+      let lastLongBar = NaN;
+      let lastShortBar = NaN;
+
+      let lastBarResult = null;
+
+      for (let i = 1; i < n; i++) {
+        if (!isNaN(pBodyHighs[i])) {
+          lastRes = pBodyHighs[i];
+        }
+        if (!isNaN(pBodyLows[i])) {
+          lastSup = pBodyLows[i];
+        }
+
+        const prevBodyTop = Math.max(opens[i - 1], closes[i - 1]);
+        const prevBodyBot = Math.min(opens[i - 1], closes[i - 1]);
+        const curBodyTop = bodyTops[i];
+        const curBodyBot = bodyBots[i];
+
+        const resBodyBreak = !isNaN(lastRes) && closes[i] > opens[i] && prevBodyTop <= lastRes && curBodyBot > lastRes;
+        const supBodyBreak = !isNaN(lastSup) && closes[i] < opens[i] && prevBodyBot >= lastSup && curBodyTop < lastSup;
+
+        const newResBreak = resBodyBreak && (isNaN(lastResSigBar) || i !== lastResSigBar);
+        const newSupBreak = supBodyBreak && (isNaN(lastSupSigBar) || i !== lastSupSigBar);
+
+        const lastBuyBar = isNaN(lastAlBar)
+          ? lastLongBar
+          : (isNaN(lastLongBar) ? lastAlBar : Math.max(lastAlBar, lastLongBar));
+
+        const alAyniOk = isNaN(lastAlBar) || (i - lastAlBar >= minSame);
+        const longAyniOk = isNaN(lastLongBar) || (i - lastLongBar >= minSame);
+        const shortAyniOk = isNaN(lastShortBar) || (i - lastShortBar >= minSame);
+
+        const alTersOk = isNaN(lastShortBar) || (i - lastShortBar >= minOpp);
+        const longTersOk = isNaN(lastShortBar) || (i - lastShortBar >= minOpp);
+        const shortTersOk = isNaN(lastBuyBar) || (i - lastBuyBar >= minOpp);
+
+        const rCur = rsiArr[i];
+        const rPrev = rsiArr[i - 1];
+        const low4 = lowest4Rsi[i];
+
+        const crossUpLow = !isNaN(rCur) && !isNaN(rPrev) && rPrev <= extLow && rCur > extLow;
+        const crossUpHigh = !isNaN(rCur) && !isNaN(rPrev) && rPrev <= extHigh && rCur > extHigh;
+        const crossDnLow = !isNaN(rCur) && !isNaN(rPrev) && rPrev >= extLow && rCur < extLow;
+        const crossDn70 = !isNaN(rCur) && !isNaN(rPrev) && rPrev >= 70.0 && rCur < 70.0;
+
+        const alRaw = !isNaN(low4) && low4 <= extLow && crossUpLow && closes[i] > opens[i] && closes[i] > closes[i - 1];
+        const longRaw = newResBreak || (crossUpHigh && closes[i] > opens[i] && closes[i] > closes[i - 1]);
+        const shortRaw = newSupBreak || (crossDnLow && closes[i] < opens[i] && closes[i] < closes[i - 1]);
+
+        const alSig = alRaw && alAyniOk && alTersOk;
+        const longSig = longRaw && longAyniOk && longTersOk;
+        const shortSig = shortRaw && shortAyniOk && shortTersOk;
+        const satSig = crossDn70;
+
+        let didResBreak = false;
+        let didSupBreak = false;
+
+        if (alSig) {
+          lastAlBar = i;
+        }
+        if (longSig) {
+          lastLongBar = i;
+          if (newResBreak) {
+            lastResSigBar = i;
+            lastRes = NaN;
+            didResBreak = true;
+          }
+        }
+        if (shortSig) {
+          lastShortBar = i;
+          if (newSupBreak) {
+            lastSupSigBar = i;
+            lastSup = NaN;
+            didSupBreak = true;
+          }
+        }
+
+        if (i === n - 1) {
+          const signals = [];
+          if (longSig) signals.push({ code: 'LONG', side: 'LONG', prio: 4 });
+          if (alSig) signals.push({ code: 'AL', side: 'LONG', prio: 3 });
+          if (shortSig) signals.push({ code: 'SHORT', side: 'SHORT', prio: 2 });
+          if (satSig) signals.push({ code: 'SAT', side: 'SHORT', prio: 1 });
+
+          if (signals.length > 0) {
+            signals.sort((a, b) => b.prio - a.prio);
+            const primary = signals[0];
+            const emaVal = emaArr[i];
+            const aboveEma = !isNaN(emaVal) ? closes[i] >= emaVal : true;
+            const reasons = [];
+            if (didResBreak) reasons.push('Govde Direnc Kirilimi');
+            if (didSupBreak) reasons.push('Govde Destek Kirilimi');
+            if (alSig) reasons.push(`RSI ${extLow} Dip Donusu`);
+            if (longSig && !didResBreak) reasons.push(`RSI ${extHigh} Yukari Kesim`);
+            if (shortSig && !didSupBreak) reasons.push(`RSI ${extLow} Asagi Kesim`);
+            if (satSig) reasons.push('RSI 70 Asagi Kesim');
+            if (signals.length > 1) reasons.push(`Coklu: ${signals.map(s => s.code).join('+')}`);
+
+            lastBarResult = {
+              exchange,
+              symbol,
+              signalCode: primary.code,
+              side: primary.side,
+              allCodes: signals.map(s => s.code),
+              rsi: !isNaN(rCur) ? Number(rCur.toFixed(1)) : 50,
+              aboveEma,
+              emaTrendLabel: aboveEma ? `EMA${emaLen} USTU` : `EMA${emaLen} ALTI`,
+              price: closes[i],
+              note: reasons.join(' | '),
+              barTime: bars[i]?.time || Date.now(),
+              barTimeLabel: formatBarClock(bars[i]?.time)
+            };
+          }
+        }
+      }
+
+      return lastBarResult;
+    }
+
+    function calcDMI(highs, lows, closes, diLen = 14) {
+      const len = closes.length;
+      const tr = new Array(len).fill(NaN);
+      const plusDM = new Array(len).fill(NaN);
+      const minusDM = new Array(len).fill(NaN);
+
+      for (let i = 1; i < len; i++) {
+        const upMove = highs[i] - highs[i - 1];
+        const downMove = lows[i - 1] - lows[i];
+        plusDM[i] = (upMove > downMove && upMove > 0) ? upMove : 0;
+        minusDM[i] = (downMove > upMove && downMove > 0) ? downMove : 0;
+        tr[i] = Math.max(
+          highs[i] - lows[i],
+          Math.abs(highs[i] - closes[i - 1]),
+          Math.abs(lows[i] - closes[i - 1])
+        );
+      }
+
+      const trRma = calcRMA(tr, diLen);
+      const plusRma = calcRMA(plusDM, diLen);
+      const minusRma = calcRMA(minusDM, diLen);
+
+      const plusDI = new Array(len).fill(NaN);
+      const minusDI = new Array(len).fill(NaN);
+      const dx = new Array(len).fill(NaN);
+
+      for (let i = 0; i < len; i++) {
+        if (!isNaN(trRma[i]) && trRma[i] > 0) {
+          plusDI[i] = (100 * plusRma[i]) / trRma[i];
+          minusDI[i] = (100 * minusRma[i]) / trRma[i];
+          const sumDI = plusDI[i] + minusDI[i];
+          dx[i] = sumDI > 0 ? (100 * Math.abs(plusDI[i] - minusDI[i])) / sumDI : 0;
+        }
+      }
+      const adx = calcRMA(dx, diLen);
+      return { plusDI, minusDI, adx, atrArr: trRma };
+    }
+
+    function evaluateFiboTradeV2LastBar(exchange, symbol, opens, highs, lows, closes, volumes, rsiArr) {
+      const n = closes.length;
+      const lookback = Math.min(CONFIG.fiboLookback, n);
+      const boLen = Math.max(2, CONFIG.fiboBoLen);
+      if (n < Math.max(boLen + 3, 60)) return null;
+
+      const ema50 = calcEMA(closes, CONFIG.fiboEmaLen);
+      const { macdLine, signalLine, hist } = calcMACD(closes);
+      const volSma20 = calcSMA(volumes, 20);
+      const bodySizes = closes.map((c, idx) => Math.abs(c - opens[idx]));
+      const avgBody20 = calcSMA(bodySizes, 20);
+
+      let sonALBar = -999;
+      let sonSATBar = -999;
+      let alBekliyor = false;
+      let satBekliyor = false;
+      let sonAlFiyat = null;
+      let sonSatFiyat = null;
+      let lastBoSignalBar = null;
+
+      const scanStart = Math.max(1, n - Math.max(lookback + 40, 120));
+
+      for (let i = scanStart; i < n; i++) {
+        const winStart = Math.max(0, i - lookback + 1);
+        let gridYuksek = -Infinity;
+        let gridDusuk = Infinity;
+        for (let k = winStart; k <= i; k++) {
+          if (highs[k] > gridYuksek) gridYuksek = highs[k];
+          if (lows[k] < gridDusuk) gridDusuk = lows[k];
+        }
+        const aralik = gridYuksek - gridDusuk;
+        const tolerans = aralik > 0 ? aralik * (CONFIG.fiboTolPct / 100.0) : 0;
+
+        const dipTouch = aralik > 0 && lows[i] <= (gridDusuk + tolerans);
+        const tepeTouch = aralik > 0 && highs[i] >= (gridYuksek - tolerans);
+
+        if (dipTouch && (i - sonALBar > CONFIG.fiboMinBarArasi)) {
+          alBekliyor = true;
+        }
+        if (tepeTouch && (i - sonSATBar > CONFIG.fiboMinBarArasi)) {
+          satBekliyor = true;
+        }
+
+        const c = closes[i];
+        const o = opens[i];
+        const v = volumes[i] || 0;
+        const vSma = volSma20[i] || 0;
+        const bSize = bodySizes[i] || 0;
+        const bAvg = avgBody20[i] || 0;
+        const rVal = !isNaN(rsiArr[i]) ? rsiArr[i] : 50;
+        const emaVal = ema50[i];
+
+        const hacimOk = vSma > 0 && v > (vSma * CONFIG.fiboVolMult);
+        const govdeOk = bAvg > 0 && bSize > (bAvg * CONFIG.fiboBodyMult);
+        const trendYukari = !isNaN(emaVal) && c > emaVal;
+        const trendAsagi = !isNaN(emaVal) && c < emaVal;
+        const trendOkAl = !CONFIG.fiboUseEma || trendYukari;
+        const trendOkSat = !CONFIG.fiboUseEma || trendAsagi;
+        const rsiOkAl = rVal < CONFIG.fiboRsiHigh;
+        const rsiOkSat = rVal > CONFIG.fiboRsiLow;
+        const fiyatHareketiOkAl = sonAlFiyat === null || (c > sonAlFiyat * (1 + CONFIG.fiboMinMovePct / 100));
+        const fiyatHareketiOkSat = sonSatFiyat === null || (c < sonSatFiyat * (1 - CONFIG.fiboMinMovePct / 100));
+
+        const hamDipAL = alBekliyor && c > o && (i - sonALBar > CONFIG.fiboMinBarArasi);
+        const hamTepeSAT = satBekliyor && c < o && (i - sonSATBar > CONFIG.fiboMinBarArasi);
+
+        const dipAL = hamDipAL && hacimOk && govdeOk && trendOkAl && rsiOkAl && fiyatHareketiOkAl;
+        const tepeSAT = hamTepeSAT && hacimOk && govdeOk && trendOkSat && rsiOkSat && fiyatHareketiOkSat;
+
+        if (dipAL) {
+          alBekliyor = false;
+          sonALBar = i;
+          sonAlFiyat = c;
+        }
+        if (tepeSAT) {
+          satBekliyor = false;
+          sonSATBar = i;
+          sonSatFiyat = c;
+        }
+
+        let resistanceLevel = -Infinity;
+        let supportLevel = Infinity;
+        const boStart = Math.max(0, i - boLen);
+        for (let k = boStart; k < i; k++) {
+          if (highs[k] > resistanceLevel) resistanceLevel = highs[k];
+          if (lows[k] < supportLevel) supportLevel = lows[k];
+        }
+
+        const volBullish = vSma > 0 && v > (vSma * CONFIG.fiboBoVolMult);
+        const volBearish = vSma > 0 && v > (vSma * CONFIG.fiboBoVolMult);
+        const mLine = macdLine[i] || 0;
+        const sLine = signalLine[i] || 0;
+        const hVal = hist[i] || 0;
+
+        const momBullish = rVal > CONFIG.fiboRsiBull && hVal > 0 && mLine > sLine;
+        const momBearish = rVal < CONFIG.fiboRsiBear && hVal < 0 && mLine < sLine;
+
+        const breakoutUp = isFinite(resistanceLevel) && c > (resistanceLevel * (1 + CONFIG.fiboBoBufPct / 100)) && closes[i - 1] <= resistanceLevel;
+        const breakoutDown = isFinite(supportLevel) && c < (supportLevel * (1 - CONFIG.fiboBoBufPct / 100)) && closes[i - 1] >= supportLevel;
+
+        const rawBoBuy = breakoutUp && volBullish && momBullish;
+        const rawBoSell = breakoutDown && volBearish && momBearish;
+        const barsSinceBo = lastBoSignalBar === null ? 999 : (i - lastBoSignalBar);
+        const canBoSignal = barsSinceBo >= CONFIG.fiboBoMinBars;
+
+        const signalBoBuy = rawBoBuy && canBoSignal && hacimOk;
+        const signalBoSell = rawBoSell && canBoSignal && hacimOk;
+
+        if (signalBoBuy || signalBoSell) {
+          lastBoSignalBar = i;
+        }
+
+        if (i === n - 1) {
+          const activeSignals = [];
+          if (dipAL) activeSignals.push({ type: 'DIPTEN AL', side: 'LONG', priority: 92 });
+          if (tepeSAT) activeSignals.push({ type: 'TEPEDEN SAT', side: 'SHORT', priority: 92 });
+          if (signalBoBuy) activeSignals.push({ type: 'KIRILIM AL', side: 'LONG', priority: 96 });
+          if (signalBoSell) activeSignals.push({ type: 'KIRILIM SAT', side: 'SHORT', priority: 96 });
+
+          if (activeSignals.length > 0) {
+            activeSignals.sort((a, b) => b.priority - a.priority);
+            const primary = activeSignals[0];
+            const volRatio = vSma > 0 ? (v / vSma) : 0;
+            const bodyRatio = bAvg > 0 ? (bSize / bAvg) : 0;
+
+            let trustScore = 50;
+            if (activeSignals.length > 1) trustScore += 12;
+            if (volRatio >= CONFIG.fiboVolMult * 1.4) trustScore += 14;
+            else if (volRatio >= CONFIG.fiboVolMult) trustScore += 9;
+
+            if (bodyRatio >= CONFIG.fiboBodyMult * 1.3) trustScore += 10;
+            else if (bodyRatio >= CONFIG.fiboBodyMult) trustScore += 6;
+
+            if (primary.side === 'LONG') {
+              if (trendYukari) trustScore += 7;
+              if (hVal > 0 && mLine > sLine) trustScore += 7;
+            } else {
+              if (trendAsagi) trustScore += 7;
+              if (hVal < 0 && mLine < sLine) trustScore += 7;
+            }
+            trustScore = Math.min(100, Math.max(0, Math.round(trustScore)));
+
+            const notes = [
+              `Hacim ${volRatio.toFixed(2)}x`,
+              `Govde ${bodyRatio.toFixed(2)}x`,
+              primary.side === 'LONG'
+                ? (trendYukari ? 'EMA50 Ustunde' : 'EMA50 Altinda')
+                : (trendAsagi ? 'EMA50 Altinda' : 'EMA50 Ustunde')
+            ];
+            if (activeSignals.length > 1) {
+              notes.push(`Cift Onay (${activeSignals.map(s => s.type).join(' + ')})`);
+            }
+
+            return {
+              exchange,
+              symbol,
+              signalType: primary.type,
+              side: primary.side,
+              allSignals: activeSignals.map(s => s.type),
+              trustScore,
+              volRatio: Number(volRatio.toFixed(2)),
+              rsi: Number(rVal.toFixed(1)),
+              price: c,
+              note: notes.join(' | ')
+            };
+          }
+        }
+      }
+
+      return null;
+    }
+
+    function computeAgentLensPacket(exchange, symbol, bars, opens, highs, lows, closes, volumes, rsiArr) {
+      const idx = closes.length - 1;
+      const c = closes[idx];
+      const o = opens[idx];
+      const rVal = !isNaN(rsiArr[idx]) ? rsiArr[idx] : 50;
+
+      const { plusDI, minusDI, adx, atrArr } = calcDMI(highs, lows, closes, 14);
+      const ema20 = calcEMA(closes, 20);
+      const ema50 = calcEMA(closes, 50);
+      const ema200 = calcEMA(closes, Math.min(200, Math.max(30, Math.floor(closes.length * 0.9))));
+      const { hist: macdHist } = calcMACD(closes);
+
+      const pVal = plusDI[idx] || 0;
+      const mVal = minusDI[idx] || 0;
+      const adxVal = adx[idx] || 0;
+      const atr = (!isNaN(atrArr[idx]) && atrArr[idx] > 0) ? atrArr[idx] : (c * 0.006);
+
+      const startAtr = Math.max(1, idx - 59);
+      let atrLessCount = 0;
+      let atrTotalCount = 0;
+      for (let i = startAtr; i <= idx; i++) {
+        const val = (!isNaN(atrArr[i]) && atrArr[i] > 0) ? atrArr[i] : (closes[i] * 0.006);
+        if (val <= atr) atrLessCount++;
+        atrTotalCount++;
+      }
+      const atrPercentile = Number(((atrLessCount / Math.max(1, atrTotalCount)) * 100).toFixed(1));
+
+      let volSum = 0, volCnt = 0;
+      for (let i = Math.max(0, idx - CONFIG.volLookback); i < idx; i++) {
+        if (volumes[i] > 0) {
+          volSum += volumes[i];
+          volCnt++;
+        }
+      }
+      const relVol = volCnt > 0 && (volSum / volCnt) > 0 ? Number(((volumes[idx] || 0) / (volSum / volCnt)).toFixed(2)) : 0;
+
+      const e20 = ema20[idx] || c;
+      const e50 = ema50[idx] || c;
+      const e200 = ema200[idx] || c;
+      const htfIdx = Math.max(0, idx - 4);
+      const htfBias = closes[htfIdx] >= (ema50[htfIdx] || closes[htfIdx]) ? 'BULLISH' : 'BEARISH';
+
+      let regime = 'RANGE';
+      if (atrPercentile >= 85 && adxVal < 25) {
+        regime = 'HIGH_VOLATILITY';
+      } else if (adxVal >= 22 && c > e50 && pVal > mVal) {
+        regime = 'TREND_UP';
+      } else if (adxVal >= 22 && c < e50 && mVal > pVal) {
+        regime = 'TREND_DOWN';
+      }
+
+      let lastSwingHigh = null, lastSwingLow = null, bosEvent = 'NONE';
+      const swingStart = Math.max(5, idx - 60);
+      for (let i = swingStart; i <= idx - 5; i++) {
+        let isSH = true, isSL = true;
+        for (let k = i - 5; k <= i + 5; k++) {
+          if (k === i) continue;
+          if (highs[k] >= highs[i]) isSH = false;
+          if (lows[k] <= lows[i]) isSL = false;
+          if (!isSH && !isSL) break;
+        }
+        if (isSH) lastSwingHigh = highs[i];
+        if (isSL) lastSwingLow = lows[i];
+      }
+      if (lastSwingHigh !== null && c > lastSwingHigh) bosEvent = 'BOS_BULLISH';
+      else if (lastSwingLow !== null && c < lastSwingLow) bosEvent = 'BOS_BEARISH';
+
+      const mHist = macdHist[idx] || 0;
+      const mHistPrev = macdHist[Math.max(0, idx - 1)] || 0;
+      const isBullBar = c >= o;
+
+      const longFactors = {
+        trend: (e20 > e50 && e50 > e200 && c > e20) ? 20 : (c > e50 ? 10 : 0),
+        momentum: (rVal > 50 && rVal < 75 && mHist > 0 && mHist >= mHistPrev) ? 20 : (rVal > 50 ? 10 : 0),
+        strength: (pVal > mVal && adxVal >= 20) ? 20 : (pVal > mVal ? 10 : 0),
+        volume: (isBullBar && relVol >= 1.1) ? 20 : (relVol >= 1.0 ? 10 : 0),
+        higher_timeframe: (htfBias === 'BULLISH' || bosEvent === 'BOS_BULLISH') ? 20 : 0
+      };
+
+      const shortFactors = {
+        trend: (e20 < e50 && e50 < e200 && c < e20) ? 20 : (c < e50 ? 10 : 0),
+        momentum: (rVal < 50 && rVal > 25 && mHist < 0 && mHist <= mHistPrev) ? 20 : (rVal < 50 ? 10 : 0),
+        strength: (mVal > pVal && adxVal >= 20) ? 20 : (mVal > pVal ? 10 : 0),
+        volume: (!isBullBar && relVol >= 1.1) ? 20 : (relVol >= 1.0 ? 10 : 0),
+        higher_timeframe: (htfBias === 'BEARISH' || bosEvent === 'BOS_BEARISH') ? 20 : 0
+      };
+
+      const longScore = Object.values(longFactors).reduce((a, b) => a + b, 0);
+      const shortScore = Object.values(shortFactors).reduce((a, b) => a + b, 0);
+      const isLongSide = longScore >= shortScore;
+      const decision = isLongSide ? 'LONG' : 'SHORT';
+
+      const stopDist = Math.max(atr * (CONFIG.atrStopMult || 1.5), c * 0.001);
+      const entry = c;
+      const stop = isLongSide ? (entry - stopDist) : (entry + stopDist);
+      const rUnit = Math.max(Math.abs(entry - stop), entry * 0.001);
+      const target1 = isLongSide ? (entry + rUnit * 1.5) : (entry - rUnit * 1.5);
+      const target2 = isLongSide ? (entry + rUnit * (CONFIG.tp2RMult || 3.0)) : (entry - rUnit * (CONFIG.tp2RMult || 3.0));
+
+      return {
+        schema: 'ai-agent-lens/v1',
+        exchange,
+        symbol,
+        timeframe: CONFIG.timeframe,
+        closed_bar_time: bars[idx]?.time || Date.now(),
+        signal: {
+          decision,
+          confidence: Math.max(longScore, shortScore),
+          status: regime === 'HIGH_VOLATILITY' ? 'BLOCKED_HIGH_VOLATILITY' : 'SETUP_READY'
+        },
+        regime,
+        trend: {
+          ema_20: Number(e20.toFixed(6)),
+          ema_50: Number(e50.toFixed(6)),
+          ema_200: Number(e200.toFixed(6)),
+          htf_bias: htfBias
+        },
+        momentum_strength: {
+          rsi: Number(rVal.toFixed(2)),
+          macd_histogram: Number(mHist.toFixed(6)),
+          adx: Number(adxVal.toFixed(2)),
+          plus_di: Number(pVal.toFixed(2)),
+          minus_di: Number(mVal.toFixed(2))
+        },
+        volume_volatility: {
+          relative_volume: relVol,
+          atr: Number(atr.toFixed(6)),
+          atr_percentile: atrPercentile
+        },
+        structure: {
+          bos: bosEvent
+        },
+        scores: {
+          long_score: longScore,
+          short_score: shortScore,
+          long_factors: longFactors,
+          short_factors: shortFactors
+        },
+        risk_map: {
+          entry: Number(entry.toFixed(6)),
+          stop: Number(stop.toFixed(6)),
+          target_1_5r: Number(target1.toFixed(6)),
+          target_3r: Number(target2.toFixed(6))
+        },
+        agent_notes: {
+          invalidation: isLongSide
+            ? `SL (${formatPrice(stop)}) altinda mum kapanisi`
+            : `SL (${formatPrice(stop)}) ustunde mum kapanisi`
+        }
+      };
+    }
+
+    function evaluateSymbol(exchange, symbol, klines) {
+      const bars = klines.filter(
+        k => k && isFinite(k.close) && isFinite(k.open) && isFinite(k.high) && isFinite(k.low) && k.close > 0
+      );
+
+      if (bars.length < Math.max(60, CONFIG.volLookback + 5)) {
+        return { lensPacket: null, cilginRsiSignal: null, fiboSignal: null, lowRsiItem: null, highRsiItem: null, buyVolItem: null, sellVolItem: null };
+      }
+
+      const n = bars.length;
+      const opens = bars.map(k => k.open);
+      const highs = bars.map(k => k.high);
+      const lows = bars.map(k => k.low);
+      const closes = bars.map(k => k.close);
+      const volumes = bars.map(k => (isFinite(k.volume) && k.volume > 0 ? k.volume : 0));
+      const quoteVolumes = bars.map(k => k.quoteVolume || (k.volume * k.close));
+
+      const rsiArr = calcRSI(closes, CONFIG.rsiLen);
+      const lastIdx = n - 1;
+
+      function getAvgVolAt(idx, lookback) {
+        const start = Math.max(0, idx - lookback);
+        let sum = 0;
+        let cnt = 0;
+        for (let j = start; j < idx; j++) {
+          const v = volumes[j];
+          if (typeof v === 'number' && isFinite(v) && v > 0) {
+            sum += v;
+            cnt++;
+          }
+        }
+        return cnt > 0 ? (sum / cnt) : 0;
+      }
+
+      function getVolRatioAt(idx) {
+        const curV = volumes[idx] || 0;
+        const avg = getAvgVolAt(idx, CONFIG.volLookback);
+        if (curV <= 0 || avg <= 0) return 0;
+        return curV / avg;
+      }
+
+      function getVol50ChangePctAt(idx) {
+        const curV = volumes[idx] || 0;
+        const avg50 = getAvgVolAt(idx, 50);
+        if (curV <= 0 || avg50 <= 0) return 0;
+        return ((curV - avg50) / avg50) * 100;
+      }
+
+      const lensPacket = computeAgentLensPacket(exchange, symbol, bars, opens, highs, lows, closes, volumes, rsiArr);
+      const cilginRsiSignal = evaluateCilginRsiLastBar(exchange, symbol, bars, opens, highs, lows, closes);
+      const fiboSignal = evaluateFiboTradeV2LastBar(exchange, symbol, opens, highs, lows, closes, volumes, rsiArr);
+
+      const latestRsi = rsiArr[lastIdx];
+      const latestVolRatio = getVolRatioAt(lastIdx);
+      const latestChangePct = opens[lastIdx] > 0
+        ? ((closes[lastIdx] - opens[lastIdx]) / opens[lastIdx]) * 100
+        : 0;
+
+      let lowRsiItem = null;
+      let highRsiItem = null;
+
+      if (!isNaN(latestRsi) && volumes[lastIdx] > 0) {
+        const rsiPayload = {
+          exchange,
+          symbol,
+          rsi: Number(latestRsi.toFixed(1)),
+          volRatio: Number(latestVolRatio.toFixed(2)),
+          changePct: Number(latestChangePct.toFixed(2)),
+          price: closes[lastIdx]
+        };
+        if (latestRsi < CONFIG.lowRsiMax) lowRsiItem = rsiPayload;
+        if (latestRsi > CONFIG.highRsiMin) highRsiItem = rsiPayload;
+      }
+
+      // Yalnizca en son mumdaki (barsAgo === 0, yani lastIdx) yon ve hacim gecerlidir
+      let buyVolItem = null;
+      let sellVolItem = null;
+      const minIdx = Math.max(50, lastIdx - MAX_VOL_BARS_AGO);
+
+      for (let i = minIdx; i <= lastIdx; i++) {
+        const o = opens[i];
+        const c = closes[i];
+        if (!o || o <= 0 || volumes[i] <= 0) continue;
+
+        const pctChg = ((c - o) / o) * 100;
+        const absPct = Math.abs(pctChg);
+        const vRatio = getVolRatioAt(i);
+        const vol50ChgPct = getVol50ChangePctAt(i);
+        const rVal = !isNaN(rsiArr[i]) ? Number(rsiArr[i].toFixed(1)) : 50;
+        const barsAgo = lastIdx - i;
+
+        if (vRatio >= CONFIG.volSurgeMult && absPct >= CONFIG.minCandlePct) {
+          const item = {
+            exchange,
+            symbol,
+            volRatio: Number(vRatio.toFixed(2)),
+            volAmount: quoteVolumes[i] || 0,
+            vol50ChangePct: Number(vol50ChgPct.toFixed(1)),
+            changePct: Number(pctChg.toFixed(2)),
+            rsi: rVal,
+            price: c,
+            barsAgo,
+            ageLabel: formatBarAgeLabel(barsAgo)
+          };
+
+          if (c > o) {
+            buyVolItem = item;
+          } else if (c < o) {
+            sellVolItem = item;
+          }
+        }
+      }
+
+      return { lensPacket, cilginRsiSignal, fiboSignal, lowRsiItem, highRsiItem, buyVolItem, sellVolItem };
+    }
+
+    function renderCilginRsiTable(filteredSignals) {
+      const tbody = document.getElementById('cilginRsiTableBody');
+      const metaEl = document.getElementById('cilginRsiMeta');
+      const badgeEl = document.getElementById('cilginRsiBadge');
+      const kpiCountEl = document.getElementById('kpiCilginRsiCount');
+      const kpiTopEl = document.getElementById('kpiCilginRsiTop');
+
+      if (!tbody) return;
+
+      const prioMap = { LONG: 4, AL: 3, SHORT: 2, SAT: 1 };
+      const sorted = [...filteredSignals].sort((a, b) => {
+        const pa = prioMap[a.signalCode] || 0;
+        const pb = prioMap[b.signalCode] || 0;
+        if (pb !== pa) return pb - pa;
+        return b.rsi - a.rsi;
+      });
+
+      if (metaEl) {
+        metaEl.textContent = `(${CONFIG.timeframe} | RSI ${CONFIG.cilginRsiLen} | Esik ${CONFIG.cilginHigh}/${CONFIG.cilginLow} | EMA ${CONFIG.cilginEmaLen} | Yalnizca Son Mum)`;
+      }
+      if (badgeEl) {
+        badgeEl.textContent = `${sorted.length} Sinyal`;
+      }
+      if (kpiCountEl) {
+        kpiCountEl.textContent = sorted.length;
+      }
+      if (kpiTopEl) {
+        kpiTopEl.textContent = sorted.length > 0 ? `${sorted[0].symbol} (${sorted[0].signalCode})` : '-';
+      }
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-8 text-center text-slate-500">
+              ${STATE.isScanning ? 'Son mumda Cilgin RSI sinyalleri taraniyor...' : 'Son mumda Cilgin RSI sinyali ureten coin bulunamadi.'}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map((c, idx) => {
+        let badgeClass = 'bg-slate-700 text-white';
+        if (c.signalCode === 'LONG') badgeClass = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        else if (c.signalCode === 'AL') badgeClass = 'bg-lime-500/20 text-lime-300 border border-lime-500/40';
+        else if (c.signalCode === 'SHORT') badgeClass = 'bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        else if (c.signalCode === 'SAT') badgeClass = 'bg-amber-500/20 text-amber-300 border border-amber-500/40';
+
+        const emaColor = c.aboveEma ? 'text-emerald-300' : 'text-rose-300';
+
+        return `
+          <tr class="hover:bg-lime-950/20 transition">
+            <td class="py-2 px-3 text-lime-300 font-bold">${idx + 1}</td>
+            <td class="py-2 px-3 font-bold text-white">${c.symbol} <span class="text-[10px] text-slate-400">${c.exchange}</span></td>
+            <td class="py-2 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${badgeClass}">${c.signalCode}</span>
+            </td>
+            <td class="py-2 px-3 text-center font-bold text-cyan-300">${c.rsi}</td>
+            <td class="py-2 px-3 text-center font-semibold ${emaColor} whitespace-nowrap">${c.emaTrendLabel}</td>
+            <td class="py-2 px-3 text-right text-white font-semibold whitespace-nowrap">${formatPrice(c.price)}</td>
+            <td class="py-2 px-3 text-[11px] text-slate-300">${c.note}</td>
+            <td class="py-2 px-3 text-lime-300 whitespace-nowrap">${c.barTimeLabel} (Son)</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderFiboTop10(filteredFiboSignals) {
+      const tbody = document.getElementById('fiboTop10Body');
+      const metaEl = document.getElementById('fiboTop10Meta');
+      const badgeEl = document.getElementById('fiboTop10Badge');
+      const kpiCountEl = document.getElementById('kpiFiboSignalCount');
+      const kpiTopEl = document.getElementById('kpiFiboTopCoin');
+
+      if (!tbody) return;
+
+      const sorted = [...filteredFiboSignals].sort((a, b) => {
+        if (b.trustScore !== a.trustScore) return b.trustScore - a.trustScore;
+        return b.volRatio - a.volRatio;
+      });
+      const top10 = sorted.slice(0, 10);
+
+      if (metaEl) {
+        metaEl.textContent = `(${CONFIG.timeframe} | Son Mum Sinyalli ${filteredFiboSignals.length} Coin | En Guvenilir 10)`;
+      }
+      if (badgeEl) {
+        badgeEl.textContent = `${top10.length} / 10 COIN`;
+      }
+      if (kpiCountEl) {
+        kpiCountEl.textContent = filteredFiboSignals.length;
+      }
+      if (kpiTopEl) {
+        kpiTopEl.textContent = top10.length > 0 ? `${top10[0].symbol} (%${top10[0].trustScore})` : '-';
+      }
+
+      if (top10.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-8 text-center text-slate-500">
+              ${STATE.isScanning ? 'Son mumda Fibo Trade v2 sinyali ureten coinler taraniyor...' : 'Son mumda Fibo Trade v2 filtresini gecen sinyal bulunamadi.'}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = top10.map((c, idx) => {
+        const isLong = c.side === 'LONG';
+        const sigBadge = isLong
+          ? `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">${c.signalType}</span>`
+          : `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/35">${c.signalType}</span>`;
+
+        return `
+          <tr class="hover:bg-fuchsia-950/20 transition">
+            <td class="py-2.5 px-3 font-extrabold text-fuchsia-300">#${idx + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-white">
+              ${c.symbol} <span class="text-[10px] text-slate-400">${c.exchange}</span>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${sigBadge}</td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2 py-0.5 rounded font-extrabold bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-500/40">
+                ${c.trustScore}/100
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-center text-cyan-300 font-bold">${c.volRatio.toFixed(2)}x</td>
+            <td class="py-2.5 px-3 text-center text-slate-200">${c.rsi}</td>
+            <td class="py-2.5 px-3 text-right text-white font-semibold">${formatPrice(c.price)}</td>
+            <td class="py-2.5 px-3 text-[11px] text-slate-300">${c.note}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function buildTop5AgentLensPredictions(lensPacketsMap, exchangeFilter = 'ALL', searchQuery = '') {
+      const candidates = Object.values(lensPacketsMap || {})
+        .filter(p => {
+          if (!p || !p.symbol) return false;
+          if (exchangeFilter !== 'ALL' && p.exchange !== exchangeFilter) return false;
+          if (searchQuery && !p.symbol.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+          return true;
+        });
+
+      const scored = candidates.map(p => {
+        const longScore = p.scores?.long_score ?? 0;
+        const shortScore = p.scores?.short_score ?? 0;
+        const isLongSide = longScore >= shortScore;
+        const direction = isLongSide ? 'LONG' : 'SHORT';
+        const score = isLongSide ? longScore : shortScore;
+        const regime = p.regime || 'RANGE';
+        const isBlocked = Boolean(CONFIG.blockHighVol) && regime === 'HIGH_VOLATILITY';
+
+        const factors = isLongSide ? (p.scores?.long_factors || {}) : (p.scores?.short_factors || {});
+        const alignedCount = Object.values(factors).filter(v => Number(v) >= 15).length;
+
+        const entry = Number(p.risk_map?.entry ?? 0);
+        const stop = Number(p.risk_map?.stop ?? 0);
+        const tp1 = Number(p.risk_map?.target_1_5r ?? 0);
+        const tp2 = Number(p.risk_map?.target_3r ?? 0);
+        const invalidation = p.agent_notes?.invalidation || '-';
+        const bosInfo = p.structure?.bos && p.structure.bos !== 'NONE' ? ` | ${p.structure.bos}` : '';
+
+        const summaryNote = isBlocked
+          ? `HIGH_VOLATILITY filtresi | Gecersizlik: ${invalidation}`
+          : `${alignedCount}/5 faktor${bosInfo} | Gecersizlik: ${invalidation}`;
+
+        return {
+          key: `${p.exchange}_${p.symbol}`,
+          exchange: p.exchange,
+          symbol: p.symbol,
+          timeframe: p.timeframe || CONFIG.timeframe,
+          direction,
+          regime,
+          score,
+          isBlocked,
+          entry,
+          tp1,
+          tp2,
+          stop,
+          summaryNote,
+          rawPacket: p
+        };
+      });
+
+      return scored
+        .sort((a, b) => {
+          if (a.isBlocked !== b.isBlocked) return a.isBlocked ? 1 : -1;
+          if (b.score !== a.score) return b.score - a.score;
+          return (b.rawPacket?.volume_volatility?.relative_volume || 0) - (a.rawPacket?.volume_volatility?.relative_volume || 0);
+        })
+        .slice(0, 5);
+    }
+
+    function renderAgentLensTop5() {
+      const tbody = document.getElementById('agentLensTop5Body');
+      const metaEl = document.getElementById('lensTop5Meta');
+      if (!tbody) return;
+
+      const top5 = buildTop5AgentLensPredictions(
+        STATE.lensPackets,
+        STATE.exchangeFilter,
+        STATE.searchQuery
+      );
+      STATE.latestTop5 = top5;
+
+      if (metaEl) {
+        metaEl.textContent = `(${CONFIG.timeframe} | ai-agent-lens/v1 | En Yuksek 5 Skor)`;
+      }
+
+      if (top5.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="py-8 text-center text-slate-500">
+              ${STATE.isScanning ? 'AI Agent Lens paketleri analiz ediliyor...' : 'Secilen filtre icin AI Agent Lens paket verisi bulunamadi.'}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = top5.map((item, idx) => {
+        const isLong = item.direction === 'LONG';
+        const dirBadge = item.isBlocked
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/35">BEKLE (VOL)</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${isLong ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35' : 'bg-rose-500/20 text-rose-300 border border-rose-500/35'}">${item.direction}</span>`;
+
+        return `
+          <tr class="hover:bg-purple-950/25 transition">
+            <td class="py-2.5 px-3 font-extrabold text-purple-300">#${idx + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-white">
+              ${item.symbol} <span class="text-[10px] text-slate-400">${item.exchange}</span>
+            </td>
+            <td class="py-2.5 px-3">
+              ${dirBadge}
+              <span class="ml-1 text-[10px] text-cyan-300">${item.regime}</span>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2 py-0.5 rounded font-extrabold bg-purple-500/20 text-purple-200 border border-purple-500/40">
+                ${item.score}/100
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-right text-white font-semibold">${formatPrice(item.entry)}</td>
+            <td class="py-2.5 px-3 text-right text-emerald-400 font-semibold">${formatPrice(item.tp1)}</td>
+            <td class="py-2.5 px-3 text-right text-cyan-400">${formatPrice(item.tp2)}</td>
+            <td class="py-2.5 px-3 text-right text-rose-400">${formatPrice(item.stop)}</td>
+            <td class="py-2.5 px-3 text-[11px] text-slate-300">${item.summaryNote}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function syncSortedLists(lowArr, highArr, buyVolArr, sellVolArr, cilginArr, fiboArr, lensMap, bCount, yCount) {
+      lowArr.sort((a, b) => a.rsi - b.rsi);
+      highArr.sort((a, b) => b.rsi - a.rsi);
+      buyVolArr.sort((a, b) => b.volRatio - a.volRatio);
+      sellVolArr.sort((a, b) => b.volRatio - a.volRatio);
+
+      STATE.scannedCounts = { binance: bCount, bybit: yCount };
+      STATE.lensPackets = { ...lensMap };
+      STATE.cilginRsiSignals = [...cilginArr];
+      STATE.fiboSignals = [...fiboArr];
+      STATE.lowRsiList = [...lowArr];
+      STATE.highRsiList = [...highArr];
+      STATE.buyVolList = [...buyVolArr];
+      STATE.sellVolList = [...sellVolArr];
+      renderDashboard();
+    }
+
+    async function runFullMarketScan() {
+      if (STATE.isScanning) return;
+      STATE.isScanning = true;
+      STATE.abortScan = false;
+      const mySession = ++STATE.scanSessionId;
+
+      const scanBtn = document.getElementById('manualScanBtn');
+      const stopBtn = document.getElementById('stopScanBtn');
+      const scanIcon = document.getElementById('scanIcon');
+      const progressContainer = document.getElementById('progressContainer');
+      const progressStatus = document.getElementById('progressStatus');
+      const progressCount = document.getElementById('progressCount');
+      const progressBar = document.getElementById('progressBar');
+
+      scanBtn.disabled = true;
+      stopBtn.classList.remove('hidden');
+      scanIcon.classList.add('animate-spin');
+      progressContainer.classList.remove('hidden');
+      progressBar.style.width = '5%';
+      progressStatus.textContent = `Borsa sembol listeleri (${CONFIG.timeframe}) cekiliyor...`;
+      setConnBadge(STATE.preferredTransport === 'DIRECT' ? 'OK' : 'TUNNEL',
+        STATE.preferredTransport === 'DIRECT' ? 'DIREKT API BAGLANTISI' : 'CORS TUNEL AKTIF');
+
+      try {
+        const needBinance = STATE.exchangeFilter === 'ALL' || STATE.exchangeFilter === 'BINANCE';
+        const needBybit = STATE.exchangeFilter === 'ALL' || STATE.exchangeFilter === 'BYBIT';
+
+        const [binanceSyms, bybitSyms] = await Promise.all([
+          needBinance ? fetchBinanceSymbols().catch(() => FALLBACK_SYMBOLS) : Promise.resolve([]),
+          needBybit ? fetchBybitSymbols().catch(() => FALLBACK_SYMBOLS) : Promise.resolve([])
+        ]);
+
+        if (STATE.abortScan || mySession !== STATE.scanSessionId) return;
+
+        setConnBadge(STATE.preferredTransport === 'DIRECT' ? 'OK' : 'TUNNEL',
+          STATE.preferredTransport === 'DIRECT' ? 'DIREKT API BAGLANTISI' : 'CORS TUNEL AKTIF');
+
+        const seenSymbols = new Set();
+        const tasks = [];
+        for (const s of binanceSyms) {
+          if (!seenSymbols.has(s)) {
+            seenSymbols.add(s);
+            tasks.push({ exchange: 'BINANCE', symbol: s });
+          }
+        }
+        for (const s of bybitSyms) {
+          if (!seenSymbols.has(s)) {
+            seenSymbols.add(s);
+            tasks.push({ exchange: 'BYBIT', symbol: s });
+          }
+        }
+
+        const total = tasks.length;
+        progressCount.textContent = `0 / ${total}`;
+        progressStatus.textContent = `Mum verileri (${CONFIG.timeframe}) taraniyor...`;
+
+        let completed = 0;
+        let bCount = 0;
+        let yCount = 0;
+        const lensMap = {};
+        const cilginArr = [];
+        const fiboArr = [];
+        const lowArr = [];
+        const highArr = [];
+        const buyVolArr = [];
+        const sellVolArr = [];
+        let cursor = 0;
+        const CONCURRENCY = 8;
+
+        async function worker() {
+          while (cursor < total) {
+            if (STATE.abortScan || mySession !== STATE.scanSessionId) return;
+            const idx = cursor++;
+            const task = tasks[idx];
+            try {
+              const klines = task.exchange === 'BINANCE'
+                ? await fetchBinanceKlines(task.symbol)
+                : await fetchBybitKlines(task.symbol);
+              if (STATE.abortScan || mySession !== STATE.scanSessionId) return;
+
+              if (klines && klines.length > 0) {
+                if (task.exchange === 'BINANCE') bCount++;
+                else yCount++;
+
+                const res = evaluateSymbol(task.exchange, task.symbol, klines);
+                if (res.lensPacket) lensMap[`${task.exchange}_${task.symbol}`] = res.lensPacket;
+                if (res.cilginRsiSignal) cilginArr.push(res.cilginRsiSignal);
+                if (res.fiboSignal) fiboArr.push(res.fiboSignal);
+                if (res.lowRsiItem) lowArr.push(res.lowRsiItem);
+                if (res.highRsiItem) highArr.push(res.highRsiItem);
+                if (res.buyVolItem) buyVolArr.push(res.buyVolItem);
+                if (res.sellVolItem) sellVolArr.push(res.sellVolItem);
+              }
+            } catch (_) {}
+            finally {
+              completed++;
+              if (completed % 12 === 0 || completed === total) {
+                const pct = Math.min(100, Math.round((completed / Math.max(1, total)) * 100));
+                progressBar.style.width = `${pct}%`;
+                progressCount.textContent = `${completed} / ${total}`;
+                syncSortedLists(lowArr, highArr, buyVolArr, sellVolArr, cilginArr, fiboArr, lensMap, bCount, yCount);
+                await yieldToMain();
+              }
+            }
+          }
+        }
+
+        await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+
+        if (mySession !== STATE.scanSessionId) return;
+
+        syncSortedLists(lowArr, highArr, buyVolArr, sellVolArr, cilginArr, fiboArr, lensMap, bCount, yCount);
+        document.getElementById('kpiLastUpdate').textContent = new Date().toLocaleTimeString('tr-TR');
+        progressStatus.textContent = STATE.abortScan ? 'Tarama durduruldu (kismi sonuclar gosteriliyor).' : 'Tarama tamamlandi.';
+      } catch (_) {
+        renderDashboard();
+      } finally {
+        if (mySession === STATE.scanSessionId) {
+          STATE.isScanning = false;
+          STATE.countdown = 60;
+          scanBtn.disabled = false;
+          stopBtn.classList.add('hidden');
+          scanIcon.classList.remove('animate-spin');
+          renderDashboard();
+          setTimeout(() => progressContainer.classList.add('hidden'), 1500);
+        }
+      }
+    }
+
+    function applyCommonFilter(list) {
+      return list.filter(item => {
+        if (STATE.exchangeFilter !== 'ALL' && item.exchange !== STATE.exchangeFilter) return false;
+        if (STATE.searchQuery && !item.symbol.toLowerCase().includes(STATE.searchQuery.toLowerCase())) return false;
+        return true;
+      });
+    }
+
+    function renderDashboard() {
+      renderCilginRsiTable(applyCommonFilter(STATE.cilginRsiSignals));
+      renderFiboTop10(applyCommonFilter(STATE.fiboSignals));
+      renderAgentLensTop5();
+
+      const lowRsi = applyCommonFilter(STATE.lowRsiList);
+      const highRsi = applyCommonFilter(STATE.highRsiList);
+      const buyVol = applyCommonFilter(STATE.buyVolList);
+      const sellVol = applyCommonFilter(STATE.sellVolList);
+
+      document.getElementById('kpiLowRsiCount').textContent = lowRsi.length;
+      document.getElementById('kpiLowRsiTag').textContent = `RSI < ${CONFIG.lowRsiMax}`;
+      document.getElementById('kpiHighRsiCount').textContent = highRsi.length;
+      document.getElementById('kpiHighRsiTag').textContent = `RSI > ${CONFIG.highRsiMin}`;
+      document.getElementById('kpiBuyVolCount').textContent = buyVol.length;
+      document.getElementById('kpiSellVolCount').textContent = sellVol.length;
+      document.getElementById('kpiScanned').textContent = `${STATE.scannedCounts.binance + STATE.scannedCounts.bybit} (${CONFIG.timeframe})`;
+
+      document.getElementById('lblCilginHigh').textContent = CONFIG.cilginHigh;
+      document.getElementById('lblCilginLow').textContent = CONFIG.cilginLow;
+      document.getElementById('lblCilginEma').textContent = CONFIG.cilginEmaLen;
+      document.getElementById('lblLowRsi').textContent = CONFIG.lowRsiMax;
+      document.getElementById('lblHighRsi').textContent = CONFIG.highRsiMin;
+      document.getElementById('lblVolMult').textContent = CONFIG.volSurgeMult;
+      document.getElementById('lblMinPct').textContent = CONFIG.minCandlePct;
+
+      document.getElementById('buyVolTitle').innerHTML = `ANI ALIM HACIM ARTISI <span class="text-xs font-mono text-cyan-200/80 font-normal">(${CONFIG.volSurgeMult}x+ Hacim &amp; Yesil Son Mum)</span>`;
+      document.getElementById('sellVolTitle').innerHTML = `ANI SATIS HACIM ARTISI <span class="text-xs font-mono text-amber-200/80 font-normal">(${CONFIG.volSurgeMult}x+ Hacim &amp; Kirmizi Son Mum)</span>`;
+      document.getElementById('lowRsiTitle').innerHTML = `DUSUK RSI LISTESI <span class="text-xs font-mono text-emerald-200/80 font-normal">(RSI &lt; ${CONFIG.lowRsiMax})</span>`;
+      document.getElementById('highRsiTitle').innerHTML = `YUKSEK RSI LISTESI <span class="text-xs font-mono text-rose-200/80 font-normal">(RSI &gt; ${CONFIG.highRsiMin})</span>`;
+
+      document.getElementById('buyVolBadge').textContent = `${buyVol.length} Coin`;
+      document.getElementById('sellVolBadge').textContent = `${sellVol.length} Coin`;
+      document.getElementById('lowRsiBadge').textContent = `${lowRsi.length} Coin`;
+      document.getElementById('highRsiBadge').textContent = `${highRsi.length} Coin`;
+
+      document.getElementById('buyVolTableBody').innerHTML = buyVol.length === 0
+        ? `<tr><td colspan="9" class="py-8 text-center text-slate-500">${STATE.isScanning ? 'Son mum ani alim hacim artislari taraniyor...' : `Son mumda ${CONFIG.volSurgeMult}x+ ani alim hacim artisi bulunamadi.`}</td></tr>`
+        : buyVol.map((c, idx) => {
+          const v50Color = c.vol50ChangePct >= 0 ? 'text-emerald-300' : 'text-rose-400';
+          const v50Sign = c.vol50ChangePct >= 0 ? '+' : '';
+          return `
+            <tr class="hover:bg-cyan-950/25 transition">
+              <td class="py-2 px-3 text-slate-500">${idx + 1}</td>
+              <td class="py-2 px-3 font-bold text-white">${c.symbol} <span class="text-[10px] text-slate-400">${c.exchange}</span></td>
+              <td class="py-2 px-3 text-center">
+                <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 font-extrabold">${c.volRatio.toFixed(2)}x</span>
+              </td>
+              <td class="py-2 px-3 text-right font-semibold text-cyan-200 whitespace-nowrap">${formatVolumeAmount(c.volAmount)}</td>
+              <td class="py-2 px-3 text-center font-bold ${v50Color} whitespace-nowrap">${v50Sign}%${c.vol50ChangePct.toFixed(1)}</td>
+              <td class="py-2 px-3 text-center font-bold text-emerald-400 whitespace-nowrap">+${c.changePct.toFixed(2)}%</td>
+              <td class="py-2 px-3 text-center text-slate-300">${c.rsi}</td>
+              <td class="py-2 px-3 text-right text-slate-200 whitespace-nowrap">${formatPrice(c.price)}</td>
+              <td class="py-2 px-3 text-cyan-300 whitespace-nowrap">${c.ageLabel}</td>
+            </tr>
+          `;
+        }).join('');
+
+      document.getElementById('sellVolTableBody').innerHTML = sellVol.length === 0
+        ? `<tr><td colspan="9" class="py-8 text-center text-slate-500">${STATE.isScanning ? 'Son mum ani satis hacim artislari taraniyor...' : `Son mumda ${CONFIG.volSurgeMult}x+ ani satis hacim artisi bulunamadi.`}</td></tr>`
+        : sellVol.map((c, idx) => {
+          const v50Color = c.vol50ChangePct >= 0 ? 'text-emerald-300' : 'text-rose-400';
+          const v50Sign = c.vol50ChangePct >= 0 ? '+' : '';
+          return `
+            <tr class="hover:bg-amber-950/25 transition">
+              <td class="py-2 px-3 text-slate-500">${idx + 1}</td>
+              <td class="py-2 px-3 font-bold text-white">${c.symbol} <span class="text-[10px] text-slate-400">${c.exchange}</span></td>
+              <td class="py-2 px-3 text-center">
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 font-extrabold">${c.volRatio.toFixed(2)}x</span>
+              </td>
+              <td class="py-2 px-3 text-right font-semibold text-amber-200 whitespace-nowrap">${formatVolumeAmount(c.volAmount)}</td>
+              <td class="py-2 px-3 text-center font-bold ${v50Color} whitespace-nowrap">${v50Sign}%${c.vol50ChangePct.toFixed(1)}</td>
+              <td class="py-2 px-3 text-center font-bold text-rose-400 whitespace-nowrap">${c.changePct.toFixed(2)}%</td>
+              <td class="py-2 px-3 text-center text-slate-300">${c.rsi}</td>
+              <td class="py-2 px-3 text-right text-slate-200 whitespace-nowrap">${formatPrice(c.price)}</td>
+              <td class="py-2 px-3 text-amber-300 whitespace-nowrap">${c.ageLabel}</td>
+            </tr>
+          `;
+        }).join('');
+
+      document.getElementById('lowRsiTableBody').innerHTML = lowRsi.length === 0
+        ? `<tr><td colspan="6" class="py-8 text-center text-slate-500">${STATE.isScanning ? 'Dusuk RSI coinler taraniyor...' : `RSI &lt; ${CONFIG.lowRsiMax} olan coin bulunamadi.`}</td></tr>`
+        : lowRsi.map((c, idx) => {
+          const chgColor = c.changePct >= 0 ? 'text-emerald-400' : 'text-rose-400';
+          const chgSign = c.changePct >= 0 ? '+' : '';
+          return `
+            <tr class="hover:bg-emerald-950/20 transition">
+              <td class="py-2 px-3 text-slate-500">${idx + 1}</td>
+              <td class="py-2 px-3 font-bold text-white">${c.symbol} <span class="text-[10px] text-slate-400">${c.exchange}</span></td>
+              <td class="py-2 px-3 text-center font-extrabold text-emerald-400">${c.rsi}</td>
+              <td class="py-2 px-3 text-center text-cyan-300">${c.volRatio.toFixed(2)}x</td>
+              <td class="py-2 px-3 text-center ${chgColor}">${chgSign}${c.changePct.toFixed(2)}%</td>
+              <td class="py-2 px-3 text-right text-slate-200">${formatPrice(c.price)}</td>
+            </tr>
+          `;
+        }).join('');
+
+      document.getElementById('highRsiTableBody').innerHTML = highRsi.length === 0
+        ? `<tr><td colspan="6" class="py-8 text-center text-slate-500">${STATE.isScanning ? 'Yuksek RSI coinler taraniyor...' : `RSI &gt; ${CONFIG.highRsiMin} olan coin bulunamadi.`}</td></tr>`
+        : highRsi.map((c, idx) => {
+          const chgColor = c.changePct >= 0 ? 'text-emerald-400' : 'text-rose-400';
+          const chgSign = c.changePct >= 0 ? '+' : '';
+          return `
+            <tr class="hover:bg-rose-950/20 transition">
+              <td class="py-2 px-3 text-slate-500">${idx + 1}</td>
+              <td class="py-2 px-3 font-bold text-white">${c.symbol} <span class="text-[10px] text-slate-400">${c.exchange}</span></td>
+              <td class="py-2 px-3 text-center font-extrabold text-rose-400">${c.rsi}</td>
+              <td class="py-2 px-3 text-center text-cyan-300">${c.volRatio.toFixed(2)}x</td>
+              <td class="py-2 px-3 text-center ${chgColor}">${chgSign}${c.changePct.toFixed(2)}%</td>
+              <td class="py-2 px-3 text-right text-slate-200">${formatPrice(c.price)}</td>
+            </tr>
+          `;
+        }).join('');
+    }
+
+    function populateInputs() {
+      document.getElementById('cfg_rsiLen').value = CONFIG.rsiLen;
+      document.getElementById('cfg_lowRsiMax').value = CONFIG.lowRsiMax;
+      document.getElementById('cfg_highRsiMin').value = CONFIG.highRsiMin;
+      document.getElementById('cfg_volSurgeMult').value = CONFIG.volSurgeMult;
+      document.getElementById('cfg_volLookback').value = CONFIG.volLookback;
+      document.getElementById('cfg_minCandlePct').value = CONFIG.minCandlePct;
+      document.getElementById('cfg_cilginRsiLen').value = CONFIG.cilginRsiLen;
+      document.getElementById('cfg_cilginHigh').value = CONFIG.cilginHigh;
+      document.getElementById('cfg_cilginLow').value = CONFIG.cilginLow;
+      document.getElementById('cfg_cilginEmaLen').value = CONFIG.cilginEmaLen;
+      document.getElementById('cfg_fiboLookback').value = CONFIG.fiboLookback;
+      document.getElementById('cfg_fiboTolPct').value = CONFIG.fiboTolPct;
+      document.getElementById('cfg_maxSymbolsPerEx').value = CONFIG.maxSymbolsPerEx;
+      document.getElementById('cfg_blockHighVol').checked = Boolean(CONFIG.blockHighVol);
+      document.getElementById('cfg_fiboUseEma').checked = Boolean(CONFIG.fiboUseEma);
+    }
+
+    document.getElementById('copyTop5JsonBtn').addEventListener('click', () => {
+      const btn = document.getElementById('copyTop5JsonBtn');
+      const payload = JSON.stringify(STATE.latestTop5.map(x => x.rawPacket), null, 2);
+      const ta = document.createElement('textarea');
+      ta.value = payload;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = 'KOPYALANDI';
+      setTimeout(() => { btn.textContent = 'TOP 5 JSON KOPYALA'; }, 1500);
+    });
+
+    document.querySelectorAll('.tf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        CONFIG.timeframe = btn.dataset.tf;
+        document.querySelectorAll('.tf-btn').forEach(b => {
+          b.className = b.dataset.tf === CONFIG.timeframe
+            ? 'tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition bg-yellow-400 text-slate-950 shadow-sm'
+            : 'tf-btn px-2 py-1 rounded text-[11px] font-mono font-bold transition text-slate-400 hover:text-white';
+        });
+        STATE.abortScan = true;
+        STATE.isScanning = false;
+        runFullMarketScan();
+      });
+    });
+
+    document.querySelectorAll('.ex-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const prevEx = STATE.exchangeFilter;
+        STATE.exchangeFilter = btn.dataset.exchange;
+        document.querySelectorAll('.ex-btn').forEach(b => {
+          b.className = b.dataset.exchange === STATE.exchangeFilter
+            ? 'ex-btn px-2.5 py-1 rounded-md bg-yellow-400 text-slate-950 font-bold transition'
+            : 'ex-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition';
+        });
+        renderDashboard();
+        if (prevEx !== STATE.exchangeFilter) {
+          STATE.abortScan = true;
+          STATE.isScanning = false;
+          runFullMarketScan();
+        }
+      });
+    });
+
+    document.getElementById('toggleSettingsBtn').addEventListener('click', () => {
+      document.getElementById('settingsDrawer').classList.toggle('hidden');
+    });
+
+    document.getElementById('applySettingsBtn').addEventListener('click', () => {
+      CONFIG.rsiLen = parseInt(document.getElementById('cfg_rsiLen').value, 10) || 14;
+      CONFIG.lowRsiMax = parseFloat(document.getElementById('cfg_lowRsiMax').value) || 30.0;
+      CONFIG.highRsiMin = parseFloat(document.getElementById('cfg_highRsiMin').value) || 80.0;
+      CONFIG.volSurgeMult = parseFloat(document.getElementById('cfg_volSurgeMult').value) || 2.5;
+      CONFIG.volLookback = parseInt(document.getElementById('cfg_volLookback').value, 10) || 20;
+      CONFIG.minCandlePct = parseFloat(document.getElementById('cfg_minCandlePct').value) || 0.8;
+      CONFIG.cilginRsiLen = parseInt(document.getElementById('cfg_cilginRsiLen').value, 10) || 14;
+      CONFIG.cilginHigh = parseFloat(document.getElementById('cfg_cilginHigh').value) || 75.0;
+      CONFIG.cilginLow = parseFloat(document.getElementById('cfg_cilginLow').value) || 19.0;
+      CONFIG.cilginEmaLen = parseInt(document.getElementById('cfg_cilginEmaLen').value, 10) || 20;
+      CONFIG.fiboLookback = parseInt(document.getElementById('cfg_fiboLookback').value, 10) || 200;
+      CONFIG.fiboTolPct = parseFloat(document.getElementById('cfg_fiboTolPct').value) || 1.0;
+      const rawLimit = parseInt(document.getElementById('cfg_maxSymbolsPerEx').value, 10);
+      CONFIG.maxSymbolsPerEx = (!isNaN(rawLimit) && rawLimit >= 0) ? Math.min(2000, rawLimit) : 0;
+      CONFIG.blockHighVol = Boolean(document.getElementById('cfg_blockHighVol').checked);
+      CONFIG.fiboUseEma = Boolean(document.getElementById('cfg_fiboUseEma').checked);
+
+      document.getElementById('settingsDrawer').classList.add('hidden');
+      STATE.abortScan = true;
+      STATE.isScanning = false;
+      runFullMarketScan();
+    });
+
+    document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+      const tf = CONFIG.timeframe;
+      CONFIG = { ...DEFAULT_CONFIG, timeframe: tf };
+      populateInputs();
+      STATE.abortScan = true;
+      STATE.isScanning = false;
+      runFullMarketScan();
+    });
+
+    document.getElementById('toggleAutoBtn').addEventListener('click', (e) => {
+      STATE.autoRefresh = !STATE.autoRefresh;
+      e.target.textContent = STATE.autoRefresh ? 'OTO: ACIK' : 'OTO: DURDU';
+      e.target.className = STATE.autoRefresh
+        ? 'text-emerald-400 hover:text-emerald-300 font-bold pr-1.5 border-r border-slate-800'
+        : 'text-rose-400 hover:text-rose-300 font-bold pr-1.5 border-r border-slate-800';
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      STATE.searchQuery = e.target.value.trim();
+      renderDashboard();
+    });
+
+    document.getElementById('stopScanBtn').addEventListener('click', () => {
+      STATE.abortScan = true;
+    });
+
+    document.getElementById('manualScanBtn').addEventListener('click', () => {
+      runFullMarketScan();
+    });
+
+    setInterval(() => {
+      if (!STATE.autoRefresh || STATE.isScanning) return;
+      STATE.countdown--;
+      if (STATE.countdown <= 0) {
+        STATE.countdown = 60;
+        runFullMarketScan();
+      }
+      document.getElementById('countdownTimer').textContent = `${STATE.countdown}s`;
+    }, 1000);
+
+    populateInputs();
+    renderDashboard();
+    runFullMarketScan();
+  </script>
+</body>
+</html>
