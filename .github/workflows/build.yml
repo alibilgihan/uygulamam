@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Multiple Android APKs
 
 on:
   push:
@@ -24,21 +24,42 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Initialize Capacitor and Build APK
+      - name: Build All HTML Files to APKs
         run: |
-          mkdir -p www
-          cp index.html www/
+          mkdir -p all_apks
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "DepremAnaliz" "com.deprem.analiz" --web-dir=www
-          npx cap add android
-          npx cap copy
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
 
-      - name: Upload APK
+          shopt -s nullglob
+          for html_file in *.html; do
+            base_name="${html_file%.html}"
+            
+            clean_id=$(python3 -c "import sys, unicodedata, re; s = unicodedata.normalize('NFKD', sys.argv[1]).encode('ascii', 'ignore').decode('ascii').lower(); s = re.sub(r'[^a-z0-9]', '', s); print('app' + s if not s or s[0].isdigit() else s)" "$base_name")
+            
+            clean_apk_name=$(python3 -c "import sys, unicodedata, re; s = unicodedata.normalize('NFKD', sys.argv[1]).encode('ascii', 'ignore').decode('ascii'); s = re.sub(r'[^a-zA-Z0-9_-]', '_', s); print(s)" "$base_name")
+
+            echo "Building: $html_file -> Name: $base_name | ID: com.uygulamam.$clean_id"
+
+            rm -rf build_temp
+            mkdir -p build_temp/www
+            cp "$html_file" build_temp/www/index.html
+            cp package.json build_temp/
+            cp -r node_modules build_temp/
+
+            cd build_temp
+            npx cap init "$base_name" "com.uygulamam.$clean_id" --web-dir=www
+            npx cap add android
+            npx cap copy
+            cd android
+            chmod +x gradlew
+            ./gradlew assembleDebug
+            
+            cp app/build/outputs/apk/debug/app-debug.apk "../../all_apks/${clean_apk_name}.apk"
+            cd ../..
+          done
+
+      - name: Upload All APKs as Single ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: deprem-analiz-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: tum-uygulamalar-apk
+          path: all_apks/*.apk
