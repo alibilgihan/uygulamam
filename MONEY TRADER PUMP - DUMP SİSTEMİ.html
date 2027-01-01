@@ -1254,5 +1254,287 @@ async function refreshData() { log('🔄 Manuel yenileme...', 'info'); await sca
 
 scanOnce();
 </script>
+ <script>
+(function() {
+  const STORAGE_KEY = 'mt_tg_relay_cfg_v1';
+  const SENT_CACHE_KEY = 'mt_tg_sent_cache_v1';
+
+  let cfg = {
+    token: '',
+    chatId: '',
+    cooldownMin: 15,
+    enabled: false,
+    onlyTradeCards: false
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved) cfg = { ...cfg, ...saved };
+  } catch (e) {}
+
+  let sentHistory = {};
+  try {
+    sentHistory = JSON.parse(localStorage.getItem(SENT_CACHE_KEY)) || {};
+  } catch (e) {}
+
+  function saveCfg() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+  }
+
+  function saveSent() {
+    const now = Date.now();
+    const maxAge = 24 * 60 * 60 * 1000;
+    for (const k in sentHistory) {
+      if (now - sentHistory[k] > maxAge) delete sentHistory[k];
+    }
+    localStorage.setItem(SENT_CACHE_KEY, JSON.stringify(sentHistory));
+  }
+
+  function uiLog(msg, color = '#58a6ff') {
+    const logEl = document.getElementById('log');
+    if (logEl) {
+      const time = new Date().toLocaleTimeString('tr-TR');
+      const div = document.createElement('div');
+      div.className = 'log-entry';
+      div.innerHTML = `<span class="time">[${time}]</span> <span style="color:${color}">[TG] ${msg}</span>`;
+      logEl.prepend(div);
+    }
+  }
+
+  function injectUI() {
+    const controls = document.querySelector('.controls');
+    if (!controls || document.getElementById('tgRelayBar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'tgRelayBar';
+    bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#161b22;padding:10px 12px;border-radius:8px;border:1px solid #30363d;margin-bottom:15px;';
+    bar.innerHTML = `
+      <span style="color:#58a6ff;font-weight:bold;font-size:13px;">TELEGRAM:</span>
+      <input id="tgTokenInput" type="password" placeholder="Bot Token" value="${cfg.token}" style="background:#0d1117;color:#c9d1d9;border:1px solid #30363d;padding:6px 10px;border-radius:6px;font-size:12px;width:190px;">
+      <input id="tgChatInput" type="text" placeholder="Chat ID" value="${cfg.chatId}" style="background:#0d1117;color:#c9d1d9;border:1px solid #30363d;padding:6px 10px;border-radius:6px;font-size:12px;width:120px;">
+      <label style="color:#8b949e;font-size:12px;">Bekleme (dk):</label>
+      <input id="tgCooldownInput" type="number" min="1" max="1440" value="${cfg.cooldownMin}" style="background:#0d1117;color:#c9d1d9;border:1px solid #30363d;padding:6px 8px;border-radius:6px;font-size:12px;width:55px;">
+      <label style="color:#c9d1d9;font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer;">
+        <input id="tgOnlyTopInput" type="checkbox" ${cfg.onlyTradeCards ? 'checked' : ''}> Sadece En Yuksek Skorlu
+      </label>
+      <button id="tgToggleBtn" type="button" style="background:${cfg.enabled ? '#da3633' : '#238636'};padding:6px 12px;font-size:12px;">${cfg.enabled ? 'Aktarim ACIK (Durdur)' : 'Aktarimi Baslat'}</button>
+      <button id="tgTestBtn" type="button" style="background:#1f6feb;padding:6px 12px;font-size:12px;">Test Gonder</button>
+    `;
+    controls.parentNode.insertBefore(bar, controls.nextSibling);
+
+    document.getElementById('tgToggleBtn').onclick = function() {
+      cfg.token = document.getElementById('tgTokenInput').value.trim();
+      cfg.chatId = document.getElementById('tgChatInput').value.trim();
+      cfg.cooldownMin = Math.max(1, parseInt(document.getElementById('tgCooldownInput').value) || 15);
+      cfg.onlyTradeCards = document.getElementById('tgOnlyTopInput').checked;
+
+      if (!cfg.enabled && (!cfg.token || !cfg.chatId)) {
+        uiLog('Bot Token ve Chat ID giriniz.', '#da3633');
+        return;
+      }
+      cfg.enabled = !cfg.enabled;
+      saveCfg();
+      this.textContent = cfg.enabled ? 'Aktarim ACIK (Durdur)' : 'Aktarimi Baslat';
+      this.style.background = cfg.enabled ? '#da3633' : '#238636';
+      uiLog(cfg.enabled ? '7/24 Telegram aktarimi baslatildi.' : 'Telegram aktarimi durduruldu.', cfg.enabled ? '#3fb950' : '#d29922');
+      if (cfg.enabled) scanScreen();
+    };
+
+    document.getElementById('tgOnlyTopInput').onchange = function() {
+      cfg.onlyTradeCards = this.checked;
+      saveCfg();
+    };
+
+    document.getElementById('tgTestBtn').onclick = function() {
+      cfg.token = document.getElementById('tgTokenInput').value.trim();
+      cfg.chatId = document.getElementById('tgChatInput').value.trim();
+      saveCfg();
+      sendTelegram('TEST MESAJI - MONEY TRADER Pump/Dump Dedektor v8.0 baglantisi aktif.');
+    };
+  }
+
+  async function sendTelegram(text) {
+    if (!cfg.token || !cfg.chatId) return false;
+    try {
+      const url = `https://telegram.org{cfg.token}/sendMessage`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: cfg.chatId,
+          text: text,
+          disable_web_page_preview: true
+        })
+      });
+      const data = await res.json();
+      if (data && data.ok) {
+        uiLog('Sinyal Telegrama gonderildi.', '#3fb950');
+        return true;
+      } else {
+        uiLog('Telegram hata: ' + (data.description || 'Bilinmeyen hata'), '#da3633');
+        return false;
+      }
+    } catch (err) {
+      uiLog('Baglanti hatasi: ' + err.message, '#da3633');
+      return false;
+    }
+  }
+
+  function cleanText(el) {
+    return el ? el.innerText.replace(/\s+/g, ' ').trim() : '';
+  }
+
+  function parseTradeCard(card) {
+    const raw = cleanText(card);
+    if (!raw) return null;
+
+    const isPump = card.classList.contains('pump-trade') || /LONG|PUMP/i.test(raw);
+    const dir = isPump ? 'LONG' : 'SHORT';
+    const typeLabel = isPump ? 'PUMP' : 'DUMP';
+
+    const coinEl = card.querySelector('.trade-coin');
+    let symbol = coinEl ? cleanText(coinEl).split(' ')[0].replace(/[^A-Z0-9]/gi, '') : '';
+    if (!symbol) {
+      const m = raw.match(/\b([A-Z0-9]{2,15}USDT)\b/i);
+      symbol = m ? m[1].toUpperCase() : 'UNKNOWN';
+    }
+
+    const scoreEl = card.querySelector('.trade-score');
+    const score = scoreEl ? cleanText(scoreEl) : '-';
+
+    let entry = '', stop = '', tp1 = '', tp2 = '', tp3 = '';
+    card.querySelectorAll('.trade-detail').forEach(box => {
+      const lbl = cleanText(box.querySelector('.td-label')).toUpperCase();
+      const val = cleanText(box.querySelector('.td-value')).replace(/\$/g, '').trim();
+      if (box.classList.contains('entry') || lbl.includes('GIRIS') || lbl.includes('ENTRY')) entry = val;
+      else if (box.classList.contains('stop') || lbl.includes('STOP')) stop = val;
+      else if (box.classList.contains('tp1') || lbl.includes('TP1')) tp1 = val;
+      else if (box.classList.contains('tp2') || lbl.includes('TP2')) tp2 = val;
+      else if (box.classList.contains('tp3') || lbl.includes('TP3')) tp3 = val;
+    });
+
+    const key = `${typeLabel}_${symbol}`;
+    const lines = [
+      `${symbol} ${dir} (${typeLabel} | Skor: ${score})`,
+      entry ? `Alim: ${entry}` : `Bilgi: ${raw.slice(0, 120)}`,
+      (tp1 || tp2 || tp3) ? `TP: ${[tp1, tp2, tp3].filter(Boolean).join(' - ')}` : '',
+      stop ? `Stop: ${stop}` : ''
+    ].filter(Boolean);
+
+    return { key, text: lines.join('\n') };
+  }
+
+  function parseSignalCard(card, forcedType) {
+    const raw = cleanText(card);
+    if (!raw) return null;
+
+    const isPump = forcedType === 'PUMP' || card.classList.contains('pump-card');
+    const dir = isPump ? 'LONG' : 'SHORT';
+    const typeLabel = isPump ? 'PUMP' : 'DUMP';
+
+    const symEl = card.querySelector('.coin-symbol');
+    let symbol = symEl ? cleanText(symEl).replace(/[^A-Z0-9]/gi, '') : '';
+    if (!symbol) {
+      const m = raw.match(/\b([A-Z0-9]{2,15}USDT)\b/i);
+      symbol = m ? m[1].toUpperCase() : 'UNKNOWN';
+    }
+
+    const tfEl = card.querySelector('.tf-badge');
+    const tf = tfEl ? cleanText(tfEl) : '';
+
+    const scoreEl = card.querySelector('.score-display');
+    const score = scoreEl ? cleanText(scoreEl) : '-';
+
+    const expEl = card.querySelector('.expectation-value');
+    const exp = expEl ? cleanText(expEl) : '';
+
+    const footerEl = card.querySelector('.footer-info');
+    const footer = footerEl ? cleanText(footerEl) : '';
+
+    const key = `${typeLabel}_${symbol}_${tf}`;
+    const lines = [
+      `${symbol} ${dir} [${typeLabel}${tf ? ' ' + tf : ''}]`,
+      `Skor: ${score}${exp ? ' | Beklenti: ' + exp : ''}`,
+      footer ? footer : raw.slice(0, 140)
+    ];
+
+    return { key, text: lines.join('\n') };
+  }
+
+  async function processItem(item) {
+    if (!item || !cfg.enabled) return;
+    const now = Date.now();
+    const cooldownMs = (cfg.cooldownMin || 15) * 60 * 1000;
+    if (sentHistory[item.key] && (now - sentHistory[item.key] < cooldownMs)) {
+      return;
+    }
+    sentHistory[item.key] = now;
+    saveSent();
+    await sendTelegram(item.text);
+  }
+
+  function scanScreen() {
+    if (!cfg.enabled) return;
+
+    const tradeContainer = document.getElementById('tradeCards');
+    if (tradeContainer) {
+      tradeContainer.querySelectorAll('.trade-card').forEach(card => {
+        const parsed = parseTradeCard(card);
+        processItem(parsed);
+      });
+    }
+
+    if (!cfg.onlyTradeCards) {
+      const pumpContainer = document.getElementById('pumpList');
+      if (pumpContainer) {
+        pumpContainer.querySelectorAll('.signal-card').forEach(card => {
+          const parsed = parseSignalCard(card, 'PUMP');
+          processItem(parsed);
+        });
+      }
+
+      const dumpContainer = document.getElementById('dumpList');
+      if (dumpContainer) {
+        dumpContainer.querySelectorAll('.signal-card').forEach(card => {
+          const parsed = parseSignalCard(card, 'DUMP');
+          processItem(parsed);
+        });
+      }
+    }
+  }
+
+  function startObserver() {
+    const targets = ['tradeCards', 'pumpList', 'dumpList'];
+    const observer = new MutationObserver(() => {
+      scanScreen();
+    });
+
+    targets.forEach(id => {
+      const el = document.getElementById(id);
+if (el) observer.observe(el, { childList: true, subtree: true });
+});
+setInterval(scanScreen, 5000);
+}
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', () => {
+injectUI();
+startObserver();
+});
+} else {
+injectUI();
+startObserver();
+}
+})();
+  ### Kullanım Adımları
+1. Sayfayı tarayıcıda açtığınızda kontrol butonlarının hemen altında **TELEGRAM** çubuğu görünecektir.
+2. **Bot Token** ve **Chat ID** bilgilerinizi girip **Test Gönder** butonuna basarak bağlantıyı doğrulayın.
+3. **Aktarımı Başlat** butonuna ve ardından sayfadaki **Botu Başlat** butonuna basın; sistem 7/24 açık kaldığı sürece ekrana düşen her Pump ve Dump sinyalini anında Telegram'a iletir.
+4. Tarayıcının arka planda sekme uyutmasını önlemek için bu sayfayı ayrı bir tarayıcı penceresinde açık tutmanız yeterlidir.
+
+<FollowUp>
+Kodun kendi HTML dosyanıza sorunsuz eklendiğinden emin olmak için şu konularda destek ister misiniz?
+* **Mesaj formatını özelleştirme** (Telegram'a giden satırların tam olarak istediğiniz düzene göre ayarlanması)
+* **7/24 kesintisiz çalışma** (Bilgisayar kapalıyken bile çalışması için bu sayfanın ücretsiz bir bulut sunucuya/Render'a taşınması)
+</FollowUp>
 </body>
 </html>
